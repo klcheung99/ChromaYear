@@ -164,7 +164,7 @@
     .sidebar-divider {
       height: 1px;
       background: var(--border-subtle);
-      margin: 18px 2px;
+      margin: 16px 2px;
     }
 
     .sidebar-section-header {
@@ -293,12 +293,55 @@
     .mini-icon-btn:hover { background: var(--border-subtle); color: var(--text-primary); }
     .mini-icon-btn.danger:hover { background: rgba(244, 31, 92, 0.12); color: var(--brand-pink); }
 
+    /* Paint Mode Segmented Toggle (Multi-color vs Single) */
+    .paint-mode-wrap {
+      margin-top: 10px;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+    }
+    .paint-mode-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 6px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.14s ease;
+    }
+    .paint-mode-btn:hover { color: var(--text-primary); }
+    .paint-mode-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .mode-mini-pie {
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: conic-gradient(from -30deg, #F41F5C 0deg 120deg, #00B59D 120deg 240deg, #3B82F6 240deg 360deg);
+      flex-shrink: 0;
+    }
+    .mode-mini-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      background: var(--brand-pink);
+      flex-shrink: 0;
+    }
+
     /* Tool Mode Pills (Eraser & Note) */
     .tool-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      margin-top: 8px;
+      margin-top: 7px;
     }
 
     .tool-btn {
@@ -799,7 +842,7 @@
     .range-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       padding: 4px 10px;
       border-radius: 8px;
       background: var(--bg-subtle);
@@ -808,10 +851,18 @@
       color: var(--text-primary);
       font-variant-numeric: tabular-nums;
     }
+    .range-pill-dots {
+      display: inline-flex;
+      align-items: center;
+    }
     .range-pill-dot {
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 9999px;
+      box-shadow: 0 0 0 1.2px var(--bg-subtle);
+    }
+    .range-pill-dot + .range-pill-dot {
+      margin-left: -2.5px;
     }
     .range-pill-days {
       color: var(--text-muted);
@@ -1019,8 +1070,8 @@
     .day-cell:active { transform: scale(0.9); }
 
     .day-cell.marked {
-      font-weight: 600;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
     }
     .day-cell.marked:hover {
       filter: brightness(0.94);
@@ -1060,7 +1111,7 @@
       pointer-events: none;
       background: #14181f;
       color: #ffffff;
-      padding: 7px 11px;
+      padding: 8px 11px;
       border-radius: 9px;
       font-size: 12px;
       line-height: 1.35;
@@ -1076,17 +1127,22 @@
     }
     .tooltip-date {
       font-weight: 600;
-      margin-bottom: 2px;
+      margin-bottom: 3px;
+    }
+    .tooltip-cats {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
     .tooltip-cat {
       display: flex;
       align-items: center;
       gap: 6px;
-      color: #d1d5db;
+      color: #e5e7eb;
     }
     .tooltip-note {
-      margin-top: 4px;
-      padding-top: 4px;
+      margin-top: 5px;
+      padding-top: 5px;
       border-top: 1px solid rgba(255, 255, 255, 0.14);
       color: #f3f4f6;
       word-break: break-word;
@@ -1147,7 +1203,7 @@
     .day-popover {
       position: fixed;
       z-index: 80;
-      width: 272px;
+      width: 284px;
       background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
@@ -1161,39 +1217,48 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
     .popover-date-title {
       font-size: 13px;
       font-weight: 700;
       color: var(--text-primary);
     }
+    .popover-subhint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .popover-clear-link {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--brand-pink);
+    }
+    .popover-clear-link:hover { text-decoration: underline; }
 
     .popover-colors {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 8px;
       margin-bottom: 12px;
     }
 
     .popover-swatch {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 9999px;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.12s ease;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
       box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
     }
-    .popover-swatch:hover { transform: scale(1.12); }
+    .popover-swatch:hover { transform: scale(1.1); }
     .popover-swatch.selected {
       box-shadow: 0 0 0 2px var(--bg-elevated), 0 0 0 4px var(--text-primary);
-    }
-    .popover-swatch-clear {
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
-      border: 1px dashed var(--border-strong);
     }
 
     .popover-textarea {
@@ -1246,9 +1311,7 @@
       color: var(--text-primary);
     }
 
-    .form-field {
-      margin-bottom: 14px;
-    }
+    .form-field { margin-bottom: 14px; }
     .form-label {
       display: block;
       font-size: 12px;
@@ -1424,7 +1487,6 @@
     <aside id="sidebar" class="sidebar" aria-label="Calendar navigation and colors">
       <div class="sidebar-brand">
         <div class="brand-mark">
-          <!-- Minimalist three-circle emblem inspired by reference -->
           <svg width="48" height="28" viewBox="0 0 64 36" fill="none" aria-hidden="true">
             <circle cx="15" cy="18" r="9.5" stroke="#00B59D" stroke-width="3.6" />
             <circle cx="49" cy="18" r="9.5" stroke="#00B59D" stroke-width="3.6" />
@@ -1455,12 +1517,24 @@
 
       <div id="colorList" class="color-list" role="radiogroup" aria-label="Marker colors"></div>
 
+      <!-- Multi-Color vs Single-Color Mode Switch -->
+      <div class="paint-mode-wrap" role="group" aria-label="Color stacking mode">
+        <button id="multiModeBtn" class="paint-mode-btn active" title="Layer up to 4 colors on the same date (click again with same color to remove it)">
+          <span class="mode-mini-pie" aria-hidden="true"></span>
+          <span>Multi</span>
+        </button>
+        <button id="singleModeBtn" class="paint-mode-btn" title="Replace a date's color with the active color">
+          <span class="mode-mini-dot" aria-hidden="true"></span>
+          <span>Single</span>
+        </button>
+      </div>
+
       <div class="tool-row">
-        <button id="eraserToolBtn" class="tool-btn" title="Eraser tool (E)">
+        <button id="eraserToolBtn" class="tool-btn" title="Eraser tool — clears all colors on a date (E)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
           Eraser
         </button>
-        <button id="noteToolBtn" class="tool-btn" title="Click any day to add notes (N)">
+        <button id="noteToolBtn" class="tool-btn" title="Click any day to pick multiple colors & add notes (N)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
           Notes
         </button>
@@ -1494,8 +1568,8 @@
             <svg id="themeIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
           </button>
         </div>
-        <button id="backupModalBtn" class="profile-pill" title="Backup, import, or export your calendars">
-          <span class="avatar-circle" id="workspaceAvatar">C</span>
+        <button id="backupModalBtn" class="profile-pill" title="Download JSON backup of your calendars">
+          <span class="avatar-circle" id="workspaceAvatar">H</span>
           <div class="profile-meta">
             <div class="profile-name">Local Workspace</div>
             <div class="profile-sub">Auto-saved · Backup</div>
@@ -1594,7 +1668,7 @@
           <div class="details-stats">
             <div class="stat-block">
               <span class="stat-label">Marked in <span id="detailYearStat">2027</span></span>
-              <span class="stat-value"><span id="statTotalDays">0</span> <span class="stat-sub">days</span></span>
+              <span class="stat-value"><span id="statTotalDays">0</span> <span id="statTotalSub" class="stat-sub">days</span></span>
             </div>
             <div class="stat-block">
               <span class="stat-label">Target Allowance</span>
@@ -1640,7 +1714,7 @@
           </div>
           <div class="year-hint">
             <span id="filterBadgeContainer"></span>
-            <span id="interactionHint">Click or drag days to paint · Right-click for notes · Shift+click for range</span>
+            <span id="interactionHint">Click dates with different colors to layer 2–4 colors · Right-click for multi-picker &amp; notes</span>
           </div>
         </div>
 
@@ -1652,13 +1726,17 @@
   <!-- Floating Tooltip -->
   <div id="dayTooltip" class="day-tooltip" role="tooltip"></div>
 
-  <!-- Day Popover (Right-click / Note mode) -->
-  <div id="dayPopover" class="day-popover" role="dialog" aria-label="Edit day color and note">
+  <!-- Day Popover (Right-click / Note mode — supports multi-color selection!) -->
+  <div id="dayPopover" class="day-popover" role="dialog" aria-label="Edit day colors and note">
     <div class="popover-head">
       <span id="popoverDateTitle" class="popover-date-title"></span>
       <button id="popoverCloseBtn" class="mini-icon-btn" aria-label="Close">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>
+    </div>
+    <div class="popover-subhint">
+      <span id="popoverColorCount">Pick 1 or more colors</span>
+      <button id="popoverClearAllBtn" type="button" class="popover-clear-link">Clear all</button>
     </div>
     <div id="popoverColors" class="popover-colors"></div>
     <textarea id="popoverNoteInput" class="popover-textarea" placeholder="Add a note for this day (optional)..."></textarea>
@@ -1727,6 +1805,7 @@
       'use strict';
 
       const STORAGE_KEY = 'chromayear_calendar_v1';
+      const MAX_COLORS_PER_DAY = 4;
       const MONTHS = [
         'January', 'February', 'March', 'April',
         'May', 'June', 'July', 'August',
@@ -1740,7 +1819,6 @@
         '#14B8A6', '#A855F7', '#EAB308', '#475569'
       ];
 
-      // Safe localStorage wrapper (never crashes in restricted contexts)
       const safeStorage = {
         get(key) {
           try { return window.localStorage.getItem(key); } catch (_) { return null; }
@@ -1754,39 +1832,74 @@
         return prefix + '_' + Math.random().toString(36).slice(2, 9);
       }
 
+      // Normalize state & seamlessly migrate older single-color { colorId } marks to { colorIds: [...] }
+      function normalizeState(s) {
+        if (!s || !Array.isArray(s.calendars) || s.calendars.length === 0) return null;
+        if (!s.paintMode) s.paintMode = 'multi';
+        if (!s.theme) s.theme = 'light';
+        if (!s.weekStart) s.weekStart = 'monday';
+        if (!s.year) s.year = 2027;
+
+        s.calendars.forEach((cal) => {
+          if (!Array.isArray(cal.colors) || cal.colors.length === 0) {
+            cal.colors = [{ id: uid('col'), name: 'Default', hex: '#F41F5C', countInGoal: true }];
+          }
+          const validIds = new Set(cal.colors.map(c => c.id));
+          const normalizedMarks = {};
+          const rawMarks = cal.marks && typeof cal.marks === 'object' ? cal.marks : {};
+          for (const [dateKey, entry] of Object.entries(rawMarks)) {
+            if (!entry || typeof entry !== 'object') continue;
+            let ids = [];
+            if (Array.isArray(entry.colorIds)) {
+              ids = entry.colorIds;
+            } else if (typeof entry.colorId === 'string' && entry.colorId) {
+              ids = [entry.colorId];
+            }
+            const uniqueValid = [...new Set(ids)].filter(id => validIds.has(id)).slice(0, MAX_COLORS_PER_DAY);
+            const note = typeof entry.note === 'string' ? entry.note : '';
+            if (uniqueValid.length > 0 || note) {
+              normalizedMarks[dateKey] = { colorIds: uniqueValid, note };
+            }
+          }
+          cal.marks = normalizedMarks;
+        });
+        return s;
+      }
+
       function createDefaultState() {
         const calId = 'cal_default';
         const cPink = 'col_holiday';
         const cTeal = 'col_public';
-        const cAmber = 'col_personal';
         const cBlue = 'col_travel';
+        const cAmber = 'col_personal';
         const cViolet = 'col_remote';
 
-        // Preload the dates shown in the user's reference screenshot plus a few multi-color examples
+        // Preload dates from screenshot + 2-color and 3-color examples
         const initialMarks = {
-          '2027-01-01': { colorId: cTeal, note: "New Year's Day" },
-          '2027-01-04': { colorId: cPink, note: '' },
-          '2027-03-12': { colorId: cPink, note: '' },
-          '2027-03-15': { colorId: cPink, note: 'Spring Break' },
-          '2027-03-16': { colorId: cPink, note: 'Spring Break' },
-          '2027-03-17': { colorId: cPink, note: 'Spring Break' },
-          '2027-03-19': { colorId: cPink, note: '' },
-          '2027-03-22': { colorId: cPink, note: '' },
-          '2027-03-23': { colorId: cPink, note: '' },
-          '2027-03-29': { colorId: cPink, note: '' },
-          '2027-05-03': { colorId: cPink, note: '' },
-          '2027-05-17': { colorId: cPink, note: '' },
-          '2027-05-31': { colorId: cTeal, note: 'Spring Bank Holiday' },
-          '2027-06-07': { colorId: cPink, note: '' },
-          '2027-06-12': { colorId: cPink, note: '' },
-          '2027-07-15': { colorId: cBlue, note: 'Summer Trip' },
-          '2027-07-16': { colorId: cBlue, note: 'Summer Trip' },
-          '2027-08-30': { colorId: cTeal, note: 'Summer Bank Holiday' }
+          '2027-01-01': { colorIds: [cTeal], note: "New Year's Day" },
+          '2027-01-04': { colorIds: [cPink], note: '' },
+          '2027-03-12': { colorIds: [cPink], note: '' },
+          '2027-03-15': { colorIds: [cPink, cBlue], note: 'Spring Break + Flight' },
+          '2027-03-16': { colorIds: [cPink, cBlue], note: 'Spring Break' },
+          '2027-03-17': { colorIds: [cPink], note: 'Spring Break' },
+          '2027-03-19': { colorIds: [cPink], note: '' },
+          '2027-03-22': { colorIds: [cPink], note: '' },
+          '2027-03-23': { colorIds: [cPink], note: '' },
+          '2027-03-29': { colorIds: [cPink], note: '' },
+          '2027-05-03': { colorIds: [cPink], note: '' },
+          '2027-05-17': { colorIds: [cPink], note: '' },
+          '2027-05-31': { colorIds: [cTeal], note: 'Spring Bank Holiday' },
+          '2027-06-07': { colorIds: [cPink], note: '' },
+          '2027-06-12': { colorIds: [cPink], note: '' },
+          '2027-07-15': { colorIds: [cPink, cTeal, cBlue], note: 'Holiday + Travel + Event' },
+          '2027-07-16': { colorIds: [cBlue, cAmber], note: 'Summer Trip' },
+          '2027-08-30': { colorIds: [cTeal], note: 'Summer Bank Holiday' }
         };
 
         return {
           theme: 'light',
-          weekStart: 'monday', // 'monday' | 'sunday'
+          weekStart: 'monday',
+          paintMode: 'multi', // 'multi' | 'single'
           year: 2027,
           activeCalendarId: calId,
           calendars: [
@@ -1811,10 +1924,8 @@
         const raw = safeStorage.get(STORAGE_KEY);
         if (raw) {
           try {
-            const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.calendars) && parsed.calendars.length > 0) {
-              return parsed;
-            }
+            const parsed = normalizeState(JSON.parse(raw));
+            if (parsed) return parsed;
           } catch (_) {}
         }
         return createDefaultState();
@@ -1827,19 +1938,16 @@
       let detailsOpen = false;
       let lastClickedDate = null;
 
-      // Undo / Redo stacks (store deep copies of active calendar marks)
       let undoStack = [];
       let redoStack = [];
 
-      // Drag-paint state
       let isDragging = false;
-      let dragAction = null; // 'paint' | 'erase'
+      let dragAction = null; // 'add' | 'remove-color' | 'replace' | 'erase-all'
       let dragTouched = new Set();
 
-      // Modal editing state
       let editingColorId = null;
       let popoverDateKey = null;
-      let popoverSelectedColor = null;
+      let popoverSelectedColors = [];
 
       function getActiveCalendar() {
         let cal = state.calendars.find(c => c.id === state.activeCalendarId);
@@ -1854,12 +1962,16 @@
         safeStorage.set(STORAGE_KEY, JSON.stringify(state));
       }
 
+      function getMarkColors(cal, dateKey, colorMap) {
+        const mark = cal.marks[dateKey];
+        if (!mark || !Array.isArray(mark.colorIds)) return [];
+        const map = colorMap || new Map(cal.colors.map(c => [c.id, c]));
+        return mark.colorIds.map(id => map.get(id)).filter(Boolean);
+      }
+
       function pushUndo() {
         const cal = getActiveCalendar();
-        undoStack.push({
-          calId: cal.id,
-          marks: JSON.parse(JSON.stringify(cal.marks))
-        });
+        undoStack.push({ calId: cal.id, marks: JSON.parse(JSON.stringify(cal.marks)) });
         if (undoStack.length > 50) undoStack.shift();
         redoStack = [];
         updateUndoButtons();
@@ -1867,16 +1979,10 @@
 
       function performUndo() {
         if (!undoStack.length) return;
-        const cal = getActiveCalendar();
         const prev = undoStack.pop();
-        if (prev.calId !== cal.id) {
-          state.activeCalendarId = prev.calId;
-        }
+        state.activeCalendarId = prev.calId;
         const targetCal = getActiveCalendar();
-        redoStack.push({
-          calId: targetCal.id,
-          marks: JSON.parse(JSON.stringify(targetCal.marks))
-        });
+        redoStack.push({ calId: targetCal.id, marks: JSON.parse(JSON.stringify(targetCal.marks)) });
         targetCal.marks = prev.marks;
         saveState();
         renderAll();
@@ -1888,10 +1994,7 @@
         const next = redoStack.pop();
         state.activeCalendarId = next.calId;
         const targetCal = getActiveCalendar();
-        undoStack.push({
-          calId: targetCal.id,
-          marks: JSON.parse(JSON.stringify(targetCal.marks))
-        });
+        undoStack.push({ calId: targetCal.id, marks: JSON.parse(JSON.stringify(targetCal.marks)) });
         targetCal.marks = next.marks;
         saveState();
         renderAll();
@@ -1903,35 +2006,71 @@
         document.getElementById('redoBtn').disabled = redoStack.length === 0;
       }
 
-      // Contrast helper for crisp text inside any user-picked color circle
-      function getContrastText(hex) {
+      function hexLuminance(hex) {
         const clean = (hex || '#000000').replace('#', '');
         const r = parseInt(clean.slice(0, 2), 16) || 0;
         const g = parseInt(clean.slice(2, 4), 16) || 0;
         const b = parseInt(clean.slice(4, 6), 16) || 0;
-        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-        return lum > 0.67 ? '#111827' : '#FFFFFF';
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      }
+
+      function getContrastText(hex) {
+        return hexLuminance(hex) > 0.67 ? '#111827' : '#FFFFFF';
+      }
+
+      // Compute background CSS + legible text color/shadow for 1, 2, 3, or 4 colors on a single day
+      function getDayVisualStyle(colors) {
+        if (!colors || colors.length === 0) {
+          return { background: '', color: '', textShadow: '', dotColor: 'var(--brand-teal)' };
+        }
+        if (colors.length === 1) {
+          const textColor = getContrastText(colors[0].hex);
+          return {
+            background: colors[0].hex,
+            color: textColor,
+            textShadow: 'none',
+            dotColor: textColor
+          };
+        }
+        let background;
+        if (colors.length === 2) {
+          background = `linear-gradient(135deg, ${colors[0].hex} 0% 50%, ${colors[1].hex} 50% 100%)`;
+        } else if (colors.length === 3) {
+          background = `conic-gradient(from -30deg, ${colors[0].hex} 0deg 120deg, ${colors[1].hex} 120deg 240deg, ${colors[2].hex} 240deg 360deg)`;
+        } else {
+          const step = 360 / colors.length;
+          const stops = colors.map((c, i) => `${c.hex} ${(i * step).toFixed(2)}deg ${((i + 1) * step).toFixed(2)}deg`).join(', ');
+          background = `conic-gradient(${stops})`;
+        }
+
+        const lums = colors.map(c => hexLuminance(c.hex));
+        const avgLum = lums.reduce((a, b) => a + b, 0) / lums.length;
+        const minLum = Math.min(...lums);
+        const useDarkText = avgLum > 0.72 && minLum > 0.56;
+        return {
+          background,
+          color: useDarkText ? '#111827' : '#FFFFFF',
+          textShadow: useDarkText
+            ? '0 1px 2px rgba(255, 255, 255, 0.7)'
+            : '0 1px 2.5px rgba(0, 0, 0, 0.45)',
+          dotColor: useDarkText ? '#111827' : '#FFFFFF'
+        };
       }
 
       function formatDateKey(year, monthIndex, day) {
         return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
       }
-
       function parseDateKey(key) {
         const [y, m, d] = key.split('-').map(Number);
         return new Date(y, m - 1, d);
       }
-
       function formatPrettyDate(key) {
-        const d = parseDateKey(key);
-        return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+        return parseDateKey(key).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
       }
-
       function getTodayKey() {
         const now = new Date();
         return formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
       }
-
       function getYearMarks(cal, year) {
         const prefix = String(year) + '-';
         const out = {};
@@ -1941,67 +2080,89 @@
         return out;
       }
 
-      // Compute consecutive date blocks for details view
+      // Compute consecutive date blocks (grouping consecutive days with identical color sets)
       function computeBlocks(cal, year) {
         const yearMarks = getYearMarks(cal, year);
+        const colorMap = new Map(cal.colors.map(c => [c.id, c]));
         const keys = Object.keys(yearMarks).sort();
         const blocks = [];
         for (const key of keys) {
           const entry = yearMarks[key];
-          if (!entry || !entry.colorId) continue;
+          const validIds = (entry?.colorIds || []).filter(id => colorMap.has(id));
+          if (validIds.length === 0) continue;
+          const sig = [...validIds].sort().join('|');
           const curDate = parseDateKey(key);
           const last = blocks[blocks.length - 1];
-          if (last && last.colorId === entry.colorId) {
-            const prevDate = parseDateKey(last.end);
-            const diffDays = Math.round((curDate - prevDate) / 86400000);
+          if (last && last.sig === sig) {
+            const diffDays = Math.round((curDate - parseDateKey(last.end)) / 86400000);
             if (diffDays === 1) {
               last.end = key;
               last.days += 1;
               continue;
             }
           }
-          blocks.push({ start: key, end: key, colorId: entry.colorId, days: 1 });
+          blocks.push({ start: key, end: key, colorIds: validIds, sig, days: 1 });
         }
         return blocks;
       }
 
-      // Toast helper
       let toastTimer = null;
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
         el.classList.add('visible');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('visible'), 2200);
+        toastTimer = setTimeout(() => el.classList.remove('visible'), 2300);
       }
 
-      // Apply single cell mark change
+      // Apply mark mutation: 'add' | 'remove-color' | 'replace' | 'erase-all'
       function applyMark(dateKey, action) {
         const cal = getActiveCalendar();
         const existing = cal.marks[dateKey];
-        if (action === 'erase') {
+        const prevIds = existing ? [...existing.colorIds] : [];
+        const note = existing ? existing.note || '' : '';
+
+        if (action === 'erase-all') {
           if (!existing) return false;
           delete cal.marks[dateKey];
           return true;
         }
+
         if (!activeColorId) return false;
-        if (existing && existing.colorId === activeColorId) return false;
-        cal.marks[dateKey] = {
-          colorId: activeColorId,
-          note: existing ? existing.note || '' : ''
-        };
+
+        let nextIds = [...prevIds];
+        if (action === 'remove-color') {
+          if (!nextIds.includes(activeColorId)) return false;
+          nextIds = nextIds.filter(id => id !== activeColorId);
+        } else if (action === 'add') {
+          if (nextIds.includes(activeColorId)) return false;
+          if (nextIds.length >= MAX_COLORS_PER_DAY) {
+            showToast(`Up to ${MAX_COLORS_PER_DAY} colors per date`);
+            return false;
+          }
+          nextIds.push(activeColorId);
+        } else if (action === 'replace') {
+          if (nextIds.length === 1 && nextIds[0] === activeColorId) return false;
+          nextIds = [activeColorId];
+        }
+
+        if (nextIds.length === 0 && !note) {
+          delete cal.marks[dateKey];
+        } else {
+          cal.marks[dateKey] = { colorIds: nextIds, note };
+        }
         return true;
       }
 
-      // Paint range for Shift+Click
       function paintRange(startKey, endKey) {
-        const cal = getActiveCalendar();
         const d1 = parseDateKey(startKey);
         const d2 = parseDateKey(endKey);
         const from = d1 <= d2 ? d1 : d2;
         const to = d1 <= d2 ? d2 : d1;
         pushUndo();
-        const action = activeTool === 'eraser' ? 'erase' : 'paint';
+        const action = activeTool === 'eraser'
+          ? 'erase-all'
+          : (state.paintMode === 'multi' ? 'add' : 'replace');
         let count = 0;
         const cur = new Date(from);
         while (cur <= to) {
@@ -2012,11 +2173,10 @@
         saveState();
         renderAll();
         if (count > 0) {
-          showToast(action === 'erase' ? `Cleared ${count} days` : `Marked ${count} days`);
+          showToast(action === 'erase-all' ? `Cleared ${count} days` : `Marked ${count} days`);
         }
       }
 
-      // Render Theme
       function applyTheme() {
         document.documentElement.setAttribute('data-theme', state.theme);
         const icon = document.getElementById('themeIcon');
@@ -2027,7 +2187,19 @@
         }
       }
 
-      // Render Sidebar Colors & Quick Header Dots
+      function updateModeAndToolButtons() {
+        document.getElementById('multiModeBtn').classList.toggle('active', state.paintMode === 'multi');
+        document.getElementById('singleModeBtn').classList.toggle('active', state.paintMode === 'single');
+        document.getElementById('eraserToolBtn').classList.toggle('active', activeTool === 'eraser');
+        document.getElementById('noteToolBtn').classList.toggle('active', activeTool === 'note');
+        const hintEl = document.getElementById('interactionHint');
+        if (hintEl) {
+          hintEl.textContent = state.paintMode === 'multi'
+            ? 'Multi mode: click with different colors to layer 2–4 colors · Right-click for multi-picker & notes'
+            : 'Single mode: click or drag to paint · Switch to Multi to layer colors · Right-click for notes';
+        }
+      }
+
       function renderColors() {
         const cal = getActiveCalendar();
         if (activeColorId && !cal.colors.some(c => c.id === activeColorId)) {
@@ -2036,7 +2208,8 @@
         const yearMarks = getYearMarks(cal, state.year);
         const counts = {};
         for (const m of Object.values(yearMarks)) {
-          if (m && m.colorId) counts[m.colorId] = (counts[m.colorId] || 0) + 1;
+          if (!m || !Array.isArray(m.colorIds)) continue;
+          m.colorIds.forEach(cid => { counts[cid] = (counts[cid] || 0) + 1; });
         }
 
         const listEl = document.getElementById('colorList');
@@ -2096,11 +2269,9 @@
             activeTool = 'paint';
             activeColorId = col.id;
             renderColors();
-            updateToolButtons();
           });
           listEl.appendChild(row);
 
-          // Quick brush dot in header
           const qBtn = document.createElement('button');
           qBtn.className = 'quick-dot' + (isSelected ? ' active' : '');
           qBtn.style.backgroundColor = col.hex;
@@ -2110,20 +2281,13 @@
             activeTool = 'paint';
             activeColorId = col.id;
             renderColors();
-            updateToolButtons();
           });
           quickBar.appendChild(qBtn);
         });
 
-        updateToolButtons();
+        updateModeAndToolButtons();
       }
 
-      function updateToolButtons() {
-        document.getElementById('eraserToolBtn').classList.toggle('active', activeTool === 'eraser');
-        document.getElementById('noteToolBtn').classList.toggle('active', activeTool === 'note');
-      }
-
-      // Render Calendars List in Sidebar
       function renderCalendarList() {
         const listEl = document.getElementById('calendarList');
         listEl.innerHTML = '';
@@ -2154,9 +2318,7 @@
               e.stopPropagation();
               if (!confirm(`Delete calendar "${cal.name}"?`)) return;
               state.calendars = state.calendars.filter(c => c.id !== cal.id);
-              if (state.activeCalendarId === cal.id) {
-                state.activeCalendarId = state.calendars[0].id;
-              }
+              if (state.activeCalendarId === cal.id) state.activeCalendarId = state.calendars[0].id;
               activeColorId = getActiveCalendar().colors[0]?.id || null;
               filterColorId = null;
               saveState();
@@ -2182,22 +2344,29 @@
         });
       }
 
-      // Render Progress Bar + Details Drawer
       function renderProgressAndDetails() {
         const cal = getActiveCalendar();
         const yearMarks = getYearMarks(cal, state.year);
         const colorMap = new Map(cal.colors.map(c => [c.id, c]));
 
         const countsByColor = {};
-        let totalMarked = 0;
-        let goalCounted = 0;
+        const weightedGoalByColor = {};
+        let totalMarkedDays = 0;
+        let multiColorDays = 0;
+        let goalCountedDays = 0;
 
         for (const m of Object.values(yearMarks)) {
-          if (!m || !m.colorId || !colorMap.has(m.colorId)) continue;
-          countsByColor[m.colorId] = (countsByColor[m.colorId] || 0) + 1;
-          totalMarked++;
-          if (colorMap.get(m.colorId).countInGoal !== false) {
-            goalCounted++;
+          const validIds = (m?.colorIds || []).filter(id => colorMap.has(id));
+          if (validIds.length === 0) continue;
+          totalMarkedDays++;
+          if (validIds.length > 1) multiColorDays++;
+          validIds.forEach(cid => { countsByColor[cid] = (countsByColor[cid] || 0) + 1; });
+
+          const goalIds = validIds.filter(id => colorMap.get(id).countInGoal !== false);
+          if (goalIds.length > 0) {
+            goalCountedDays++;
+            const share = 1 / goalIds.length;
+            goalIds.forEach(cid => { weightedGoalByColor[cid] = (weightedGoalByColor[cid] || 0) + share; });
           }
         }
 
@@ -2207,44 +2376,43 @@
         const trackWrap = document.getElementById('progressTrackWrap');
         track.innerHTML = '';
 
-        // Determine visual bar scale so target chevron sits cleanly with headroom (just like the reference)
         let maxScale;
         if (target > 0) {
-          maxScale = Math.max(Math.round(target * 2.4), goalCounted, 30);
-          const chevronPct = Math.min(97, Math.max(4, (target / maxScale) * 100));
+          maxScale = Math.max(Math.round(target * 2.4), goalCountedDays, 30);
           chevron.style.display = 'flex';
-          chevron.style.left = chevronPct + '%';
+          chevron.style.left = Math.min(97, Math.max(4, (target / maxScale) * 100)) + '%';
         } else {
-          maxScale = Math.max(365, totalMarked);
+          maxScale = Math.max(365, totalMarkedDays);
           chevron.style.display = 'none';
         }
 
         cal.colors.forEach((col) => {
-          const count = countsByColor[col.id] || 0;
-          if (!count) return;
-          if (target > 0 && col.countInGoal === false) return;
+          const val = target > 0 ? (weightedGoalByColor[col.id] || 0) : (countsByColor[col.id] || 0);
+          if (!val) return;
           const seg = document.createElement('div');
           seg.className = 'progress-segment';
-          seg.style.width = ((count / maxScale) * 100) + '%';
+          seg.style.width = ((val / maxScale) * 100) + '%';
           seg.style.backgroundColor = col.hex;
           track.appendChild(seg);
         });
 
         const remainText = target > 0
-          ? (goalCounted <= target
-              ? `${target - goalCounted} left of ${target}`
-              : `${goalCounted - target} over ${target}`)
+          ? (goalCountedDays <= target
+              ? `${target - goalCountedDays} left of ${target}`
+              : `${goalCountedDays - target} over ${target}`)
           : 'No target set';
 
-        trackWrap.title = `${totalMarked} marked day${totalMarked === 1 ? '' : 's'} in ${state.year} · ${remainText} (click to show details)`;
+        trackWrap.title = `${totalMarkedDays} marked day${totalMarkedDays === 1 ? '' : 's'} in ${state.year}${multiColorDays ? ` (${multiColorDays} multi-color)` : ''} · ${remainText}`;
 
-        // Details panel content
         document.getElementById('detailYearStat').textContent = state.year;
-        document.getElementById('statTotalDays').textContent = totalMarked;
+        document.getElementById('statTotalDays').textContent = totalMarkedDays;
+        document.getElementById('statTotalSub').textContent = multiColorDays > 0
+          ? `days (${multiColorDays} multi-color)`
+          : 'days';
 
         const statRemEl = document.getElementById('statRemaining');
         if (target > 0) {
-          const diff = target - goalCounted;
+          const diff = target - goalCountedDays;
           if (diff >= 0) {
             statRemEl.innerHTML = `${diff} <span class="stat-sub">remaining of ${target}</span>`;
             statRemEl.style.color = 'var(--text-primary)';
@@ -2262,11 +2430,8 @@
         document.getElementById('statLongestBlock').textContent = longest;
 
         const targetInput = document.getElementById('targetDaysInput');
-        if (document.activeElement !== targetInput) {
-          targetInput.value = target;
-        }
+        if (document.activeElement !== targetInput) targetInput.value = target;
 
-        // Color Breakdown Chips (clickable filter!)
         const breakdownEl = document.getElementById('detailsBreakdown');
         breakdownEl.innerHTML = '';
 
@@ -2274,7 +2439,7 @@
           const count = countsByColor[col.id] || 0;
           const chip = document.createElement('button');
           chip.className = 'breakdown-chip' + (filterColorId === col.id ? ' filtered' : '');
-          chip.title = filterColorId === col.id ? 'Click to clear filter' : `Click to highlight only "${col.name}"`;
+          chip.title = filterColorId === col.id ? 'Click to clear filter' : `Click to highlight all days containing "${col.name}"`;
           chip.innerHTML = `
             <span class="breakdown-dot" style="background:${col.hex}"></span>
             <span>${escapeHtml(col.name)}</span>
@@ -2288,15 +2453,14 @@
           breakdownEl.appendChild(chip);
         });
 
-        // Marked Date Blocks
         const rangesEl = document.getElementById('rangesList');
         rangesEl.innerHTML = '';
         if (blocks.length === 0) {
           rangesEl.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">No dates marked in ' + state.year + ' yet. Click any date below to mark it.</span>';
         } else {
           blocks.forEach((b) => {
-            const col = colorMap.get(b.colorId);
-            if (!col) return;
+            const cols = b.colorIds.map(id => colorMap.get(id)).filter(Boolean);
+            if (!cols.length) return;
             const sd = parseDateKey(b.start);
             const ed = parseDateKey(b.end);
             const startTxt = `${MONTHS_SHORT[sd.getMonth()]} ${sd.getDate()}`;
@@ -2306,10 +2470,11 @@
                   ? `${startTxt}–${ed.getDate()}`
                   : `${startTxt} – ${MONTHS_SHORT[ed.getMonth()]} ${ed.getDate()}`);
 
+            const dotsHtml = cols.map(c => `<span class="range-pill-dot" style="background:${c.hex}"></span>`).join('');
             const pill = document.createElement('span');
             pill.className = 'range-pill';
             pill.innerHTML = `
-              <span class="range-pill-dot" style="background:${col.hex}"></span>
+              <span class="range-pill-dots">${dotsHtml}</span>
               <span>${labelTxt}</span>
               ${b.days > 1 ? `<span class="range-pill-days">${b.days}d</span>` : ''}
             `;
@@ -2317,15 +2482,17 @@
           });
         }
 
-        // Monthly sparkbars
+        // Monthly sparkbars (split proportionally per multi-color day)
         const sparkEl = document.getElementById('monthSparkGrid');
         sparkEl.innerHTML = '';
         const monthly = Array.from({ length: 12 }, () => ({ total: 0, byColor: {} }));
         for (const [k, m] of Object.entries(yearMarks)) {
-          if (!m || !m.colorId || !colorMap.has(m.colorId)) continue;
+          const validIds = (m?.colorIds || []).filter(id => colorMap.has(id));
+          if (!validIds.length) continue;
           const mIdx = Number(k.slice(5, 7)) - 1;
           monthly[mIdx].total++;
-          monthly[mIdx].byColor[m.colorId] = (monthly[mIdx].byColor[m.colorId] || 0) + 1;
+          const share = 1 / validIds.length;
+          validIds.forEach(cid => { monthly[mIdx].byColor[cid] = (monthly[mIdx].byColor[cid] || 0) + share; });
         }
         const maxMonthTotal = Math.max(1, ...monthly.map(x => x.total));
 
@@ -2338,11 +2505,11 @@
           barWrap.className = 'spark-bar-wrap';
 
           cal.colors.forEach((c) => {
-            const cnt = mData.byColor[c.id] || 0;
-            if (!cnt) return;
+            const val = mData.byColor[c.id] || 0;
+            if (!val) return;
             const seg = document.createElement('div');
             seg.className = 'spark-seg';
-            seg.style.height = ((cnt / maxMonthTotal) * 100) + '%';
+            seg.style.height = ((val / maxMonthTotal) * 100) + '%';
             seg.style.backgroundColor = c.hex;
             barWrap.appendChild(seg);
           });
@@ -2355,7 +2522,6 @@
         });
       }
 
-      // Render 12-Month Calendar Grid
       function renderCalendarGrid() {
         const cal = getActiveCalendar();
         const colorMap = new Map(cal.colors.map(c => [c.id, c]));
@@ -2366,7 +2532,6 @@
         document.getElementById('clearYearSpan').textContent = year;
         document.getElementById('weekStartLabel').textContent = state.weekStart === 'monday' ? 'Monday' : 'Sunday';
 
-        // Filter indicator
         const filterContainer = document.getElementById('filterBadgeContainer');
         filterContainer.innerHTML = '';
         if (filterColorId && colorMap.has(filterColorId)) {
@@ -2397,7 +2562,7 @@
           let monthMarkedCount = 0;
           for (let d = 1; d <= daysInMonth; d++) {
             const k = formatDateKey(year, m, d);
-            if (cal.marks[k] && colorMap.has(cal.marks[k].colorId)) monthMarkedCount++;
+            if (getMarkColors(cal, k, colorMap).length > 0) monthMarkedCount++;
           }
 
           const head = document.createElement('div');
@@ -2419,7 +2584,7 @@
           const daysGrid = document.createElement('div');
           daysGrid.className = 'days-grid';
 
-          const firstDayOfWeek = new Date(year, m, 1).getDay(); // 0=Sun..6=Sat
+          const firstDayOfWeek = new Date(year, m, 1).getDay();
           const offset = state.weekStart === 'monday'
             ? (firstDayOfWeek === 0 ? 6 : firstDayOfWeek - 1)
             : firstDayOfWeek;
@@ -2434,8 +2599,6 @@
             const key = formatDateKey(year, m, d);
             const dow = new Date(year, m, d).getDay();
             const isWeekend = dow === 0 || dow === 6;
-            const mark = cal.marks[key];
-            const col = mark ? colorMap.get(mark.colorId) : null;
 
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -2446,28 +2609,8 @@
             if (isWeekend) btn.classList.add('weekend');
             if (key === todayKey) btn.classList.add('today');
 
-            if (col) {
-              btn.classList.add('marked');
-              btn.style.backgroundColor = col.hex;
-              btn.style.color = getContrastText(col.hex);
-              if (filterColorId && filterColorId !== col.id) {
-                btn.classList.add('dimmed');
-              }
-            } else if (filterColorId) {
-              btn.classList.add('dimmed');
-            }
+            updateDayElement(btn, key, colorMap);
 
-            if (mark && mark.note) {
-              const nd = document.createElement('span');
-              nd.className = 'day-note-dot';
-              nd.style.backgroundColor = col ? getContrastText(col.hex) : 'var(--brand-teal)';
-              nd.style.opacity = '0.85';
-              btn.appendChild(nd);
-            }
-
-            btn.setAttribute('aria-label', `${formatPrettyDate(key)}${col ? ', ' + col.name : ''}${mark?.note ? ', Note: ' + mark.note : ''}`);
-
-            // Pointer / Mouse interactions
             btn.addEventListener('pointerdown', (e) => {
               if (e.button !== 0) return;
               closePopover();
@@ -2485,22 +2628,20 @@
                 return;
               }
 
-              // Determine toggle action
-              const existing = cal.marks[key];
+              const existingIds = cal.marks[key]?.colorIds || [];
               let action;
               if (activeTool === 'eraser') {
-                action = 'erase';
-              } else if (existing && existing.colorId === activeColorId) {
-                action = 'erase';
+                action = 'erase-all';
+              } else if (state.paintMode === 'multi') {
+                action = existingIds.includes(activeColorId) ? 'remove-color' : 'add';
               } else {
-                action = 'paint';
+                action = (existingIds.length === 1 && existingIds[0] === activeColorId) ? 'erase-all' : 'replace';
               }
 
               pushUndo();
               applyMark(key, action);
               lastClickedDate = key;
 
-              // Enable drag-painting for mouse pointer
               if (e.pointerType === 'mouse') {
                 isDragging = true;
                 dragAction = action;
@@ -2550,24 +2691,26 @@
         }
       }
 
-      // Fast targeted DOM update during drag-painting (zero jitter)
-      function updateDayElement(btn, key) {
+      function updateDayElement(btn, key, cachedColorMap) {
         const cal = getActiveCalendar();
-        const colorMap = new Map(cal.colors.map(c => [c.id, c]));
+        const colorMap = cachedColorMap || new Map(cal.colors.map(c => [c.id, c]));
         const mark = cal.marks[key];
-        const col = mark ? colorMap.get(mark.colorId) : null;
+        const cols = getMarkColors(cal, key, colorMap);
 
         btn.classList.remove('marked', 'dimmed');
-        btn.style.backgroundColor = '';
+        btn.style.background = '';
         btn.style.color = '';
+        btn.style.textShadow = '';
         const oldDot = btn.querySelector('.day-note-dot');
         if (oldDot) oldDot.remove();
 
-        if (col) {
+        const visual = getDayVisualStyle(cols);
+        if (cols.length > 0) {
           btn.classList.add('marked');
-          btn.style.backgroundColor = col.hex;
-          btn.style.color = getContrastText(col.hex);
-          if (filterColorId && filterColorId !== col.id) {
+          btn.style.background = visual.background;
+          btn.style.color = visual.color;
+          btn.style.textShadow = visual.textShadow;
+          if (filterColorId && !cols.some(c => c.id === filterColorId)) {
             btn.classList.add('dimmed');
           }
         } else if (filterColorId) {
@@ -2577,10 +2720,15 @@
         if (mark && mark.note) {
           const nd = document.createElement('span');
           nd.className = 'day-note-dot';
-          nd.style.backgroundColor = col ? getContrastText(col.hex) : 'var(--brand-teal)';
-          nd.style.opacity = '0.85';
+          nd.style.backgroundColor = visual.dotColor;
+          nd.style.opacity = '0.88';
           btn.appendChild(nd);
         }
+
+        btn.setAttribute(
+          'aria-label',
+          `${formatPrettyDate(key)}${cols.length ? ', ' + cols.map(c => c.name).join(' + ') : ''}${mark?.note ? ', Note: ' + mark.note : ''}`
+        );
       }
 
       function updateMonthHeaderCount(block, year, monthIndex) {
@@ -2589,8 +2737,7 @@
         const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
         let cnt = 0;
         for (let d = 1; d <= daysInMonth; d++) {
-          const k = formatDateKey(year, monthIndex, d);
-          if (cal.marks[k] && colorMap.has(cal.marks[k].colorId)) cnt++;
+          if (getMarkColors(cal, formatDateKey(year, monthIndex, d), colorMap).length > 0) cnt++;
         }
         const head = block.querySelector('.month-header');
         let badge = head.querySelector('.month-count');
@@ -2623,20 +2770,24 @@
         updateUndoButtons();
       }
 
-      // Hover Tooltip
+      // Hover Tooltip (lists all layered colors + note)
       const tooltipEl = document.getElementById('dayTooltip');
       function showDayTooltip(e, key) {
+        if (popoverEl.classList.contains('open')) { hideTooltip(); return; }
         const cal = getActiveCalendar();
         const mark = cal.marks[key];
-        if (!mark) { hideTooltip(); return; }
-        const col = cal.colors.find(c => c.id === mark.colorId);
-        if (!col && !mark.note) { hideTooltip(); return; }
+        const cols = getMarkColors(cal, key);
+        if (cols.length === 0 && !mark?.note) { hideTooltip(); return; }
 
         let html = `<div class="tooltip-date">${formatPrettyDate(key)}</div>`;
-        if (col) {
-          html += `<div class="tooltip-cat"><span class="breakdown-dot" style="background:${col.hex}"></span>${escapeHtml(col.name)}</div>`;
+        if (cols.length > 0) {
+          html += '<div class="tooltip-cats">';
+          cols.forEach((c) => {
+            html += `<div class="tooltip-cat"><span class="breakdown-dot" style="background:${c.hex}"></span>${escapeHtml(c.name)}</div>`;
+          });
+          html += '</div>';
         }
-        if (mark.note) {
+        if (mark?.note) {
           html += `<div class="tooltip-note">${escapeHtml(mark.note)}</div>`;
         }
         tooltipEl.innerHTML = html;
@@ -2656,62 +2807,70 @@
         tooltipEl.style.top = Math.max(8, y) + 'px';
       }
 
-      function hideTooltip() {
-        tooltipEl.classList.remove('visible');
-      }
+      function hideTooltip() { tooltipEl.classList.remove('visible'); }
 
-      // Day Inspector Popover (Right-click or Notes tool)
+      // Day Inspector Popover (multi-color checkbox swatches + note)
       const popoverEl = document.getElementById('dayPopover');
-      function openDayPopover(key, anchorEl) {
+      function renderPopoverSwatches() {
         const cal = getActiveCalendar();
-        popoverDateKey = key;
-        const existing = cal.marks[key];
-        popoverSelectedColor = existing ? existing.colorId : activeColorId;
-
-        document.getElementById('popoverDateTitle').textContent = formatPrettyDate(key);
-        document.getElementById('popoverNoteInput').value = existing?.note || '';
-
         const colorsWrap = document.getElementById('popoverColors');
         colorsWrap.innerHTML = '';
 
+        const countEl = document.getElementById('popoverColorCount');
+        countEl.textContent = popoverSelectedColors.length === 0
+          ? `Select 1–${MAX_COLORS_PER_DAY} colors`
+          : `${popoverSelectedColors.length} of ${MAX_COLORS_PER_DAY} colors selected`;
+
         cal.colors.forEach((col) => {
+          const isOn = popoverSelectedColors.includes(col.id);
           const sw = document.createElement('button');
           sw.type = 'button';
-          sw.className = 'popover-swatch' + (popoverSelectedColor === col.id ? ' selected' : '');
+          sw.className = 'popover-swatch' + (isOn ? ' selected' : '');
           sw.style.backgroundColor = col.hex;
+          sw.style.color = getContrastText(col.hex);
           sw.title = col.name;
+          sw.setAttribute('aria-pressed', String(isOn));
+          if (isOn) {
+            sw.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+          }
           sw.addEventListener('click', () => {
-            popoverSelectedColor = col.id;
-            colorsWrap.querySelectorAll('.popover-swatch').forEach(b => b.classList.remove('selected'));
-            sw.classList.add('selected');
+            if (isOn) {
+              popoverSelectedColors = popoverSelectedColors.filter(id => id !== col.id);
+            } else {
+              if (popoverSelectedColors.length >= MAX_COLORS_PER_DAY) {
+                showToast(`Up to ${MAX_COLORS_PER_DAY} colors per date`);
+                return;
+              }
+              popoverSelectedColors.push(col.id);
+            }
+            renderPopoverSwatches();
           });
           colorsWrap.appendChild(sw);
         });
+      }
 
-        // Clear color swatch
-        const clearSw = document.createElement('button');
-        clearSw.type = 'button';
-        clearSw.className = 'popover-swatch popover-swatch-clear' + (!popoverSelectedColor ? ' selected' : '');
-        clearSw.title = 'No color (remove mark)';
-        clearSw.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
-        clearSw.addEventListener('click', () => {
-          popoverSelectedColor = null;
-          colorsWrap.querySelectorAll('.popover-swatch').forEach(b => b.classList.remove('selected'));
-          clearSw.classList.add('selected');
-        });
-        colorsWrap.appendChild(clearSw);
+      function openDayPopover(key, anchorEl) {
+        hideTooltip();
+        document.getElementById('toast').classList.remove('visible');
+        const cal = getActiveCalendar();
+        popoverDateKey = key;
+        const existing = cal.marks[key];
+        popoverSelectedColors = existing ? [...existing.colorIds] : (activeColorId ? [activeColorId] : []);
+
+        document.getElementById('popoverDateTitle').textContent = formatPrettyDate(key);
+        document.getElementById('popoverNoteInput').value = existing?.note || '';
+        renderPopoverSwatches();
 
         popoverEl.classList.add('open');
 
-        // Position neatly near anchor button
         const rect = anchorEl.getBoundingClientRect();
-        const pw = 272;
-        const ph = popoverEl.offsetHeight || 200;
+        const pw = 284;
+        const ph = popoverEl.offsetHeight || 230;
         let left = rect.left + rect.width / 2 - pw / 2;
         let top = rect.bottom + 8;
         if (left < 12) left = 12;
         if (left + pw > window.innerWidth - 12) left = window.innerWidth - pw - 12;
-        if (top + ph > window.innerHeight - 12) top = rect.top - ph - 8;
+        if (top + ph > window.innerHeight - 60) top = rect.top - ph - 8;
         if (top < 12) top = 12;
         popoverEl.style.left = left + 'px';
         popoverEl.style.top = top + 'px';
@@ -2726,15 +2885,19 @@
 
       document.getElementById('popoverCloseBtn').addEventListener('click', closePopover);
       document.getElementById('popoverCancelBtn').addEventListener('click', closePopover);
+      document.getElementById('popoverClearAllBtn').addEventListener('click', () => {
+        popoverSelectedColors = [];
+        renderPopoverSwatches();
+      });
       document.getElementById('popoverSaveBtn').addEventListener('click', () => {
         if (!popoverDateKey) return;
         const cal = getActiveCalendar();
         const note = document.getElementById('popoverNoteInput').value.trim();
         pushUndo();
-        if (!popoverSelectedColor) {
+        if (popoverSelectedColors.length === 0 && !note) {
           delete cal.marks[popoverDateKey];
         } else {
-          cal.marks[popoverDateKey] = { colorId: popoverSelectedColor, note };
+          cal.marks[popoverDateKey] = { colorIds: [...popoverSelectedColors], note };
         }
         saveState();
         closePopover();
@@ -2813,11 +2976,7 @@
         const countInGoal = document.getElementById('colorCountGoalCheck').checked;
         if (editingColorId) {
           const col = cal.colors.find(c => c.id === editingColorId);
-          if (col) {
-            col.name = name;
-            col.hex = modalSelectedHex;
-            col.countInGoal = countInGoal;
-          }
+          if (col) { col.name = name; col.hex = modalSelectedHex; col.countInGoal = countInGoal; }
           showToast('Color updated');
         } else {
           const newCol = { id: uid('col'), name, hex: modalSelectedHex, countInGoal };
@@ -2835,14 +2994,16 @@
         const cal = getActiveCalendar();
         const col = cal.colors.find(c => c.id === colorId);
         if (!col || cal.colors.length <= 1) return;
-        const usedCount = Object.values(cal.marks).filter(m => m.colorId === colorId).length;
-        if (usedCount > 0 && !confirm(`Delete "${col.name}"? This will also clear ${usedCount} marked day${usedCount === 1 ? '' : 's'} using this color.`)) {
+        const usedCount = Object.values(cal.marks).filter(m => m.colorIds?.includes(colorId)).length;
+        if (usedCount > 0 && !confirm(`Delete "${col.name}"? This will remove it from ${usedCount} marked day${usedCount === 1 ? '' : 's'}.`)) {
           return;
         }
         pushUndo();
         cal.colors = cal.colors.filter(c => c.id !== colorId);
         for (const [k, v] of Object.entries(cal.marks)) {
-          if (v.colorId === colorId) delete cal.marks[k];
+          if (!v.colorIds) continue;
+          v.colorIds = v.colorIds.filter(id => id !== colorId);
+          if (v.colorIds.length === 0 && !v.note) delete cal.marks[k];
         }
         if (activeColorId === colorId) activeColorId = cal.colors[0].id;
         if (filterColorId === colorId) filterColorId = null;
@@ -2865,13 +3026,7 @@
         const targetDays = Math.max(0, Math.min(366, parseInt(document.getElementById('newCalTargetInput').value, 10) || 0));
         const currentCal = getActiveCalendar();
         const clonedColors = currentCal.colors.map(c => ({ ...c, id: uid('col') }));
-        const newCal = {
-          id: uid('cal'),
-          name,
-          targetDays,
-          colors: clonedColors,
-          marks: {}
-        };
+        const newCal = { id: uid('cal'), name, targetDays, colors: clonedColors, marks: {} };
         state.calendars.push(newCal);
         state.activeCalendarId = newCal.id;
         activeColorId = newCal.colors[0].id;
@@ -2884,7 +3039,7 @@
         showToast(`Created "${name}"`);
       });
 
-      // Inline Calendar Title Rename
+      // Inline Title Rename
       document.getElementById('calendarTitle').addEventListener('click', () => {
         const cal = getActiveCalendar();
         const container = document.getElementById('titleContainer');
@@ -2920,19 +3075,32 @@
         });
       });
 
-      // Tools
+      // Mode & Tools
+      document.getElementById('multiModeBtn').addEventListener('click', () => {
+        state.paintMode = 'multi';
+        activeTool = 'paint';
+        saveState();
+        renderColors();
+        showToast('Multi-color mode: click dates with different colors to layer');
+      });
+      document.getElementById('singleModeBtn').addEventListener('click', () => {
+        state.paintMode = 'single';
+        activeTool = 'paint';
+        saveState();
+        renderColors();
+        showToast('Single-color mode: clicking replaces a date\'s color');
+      });
       document.getElementById('eraserToolBtn').addEventListener('click', () => {
         activeTool = activeTool === 'eraser' ? 'paint' : 'eraser';
         renderColors();
       });
-
       document.getElementById('noteToolBtn').addEventListener('click', () => {
         activeTool = activeTool === 'note' ? 'paint' : 'note';
         renderColors();
-        if (activeTool === 'note') showToast('Notes mode: click any day to add or edit a note');
+        if (activeTool === 'note') showToast('Notes mode: click any day to pick colors or add a note');
       });
 
-      // Details Drawer Toggle
+      // Details Drawer
       function toggleDetails() {
         detailsOpen = !detailsOpen;
         document.getElementById('detailsPanel').classList.toggle('open', detailsOpen);
@@ -2945,41 +3113,23 @@
       document.getElementById('progressTrackWrap').addEventListener('click', toggleDetails);
 
       document.getElementById('targetDaysInput').addEventListener('input', (e) => {
-        const val = Math.max(0, Math.min(366, parseInt(e.target.value, 10) || 0));
-        getActiveCalendar().targetDays = val;
+        getActiveCalendar().targetDays = Math.max(0, Math.min(366, parseInt(e.target.value, 10) || 0));
         saveState();
         renderProgressAndDetails();
       });
 
       // Year Navigation
-      document.getElementById('prevYearBtn').addEventListener('click', () => {
-        state.year--;
-        saveState();
-        renderAll();
-      });
-      document.getElementById('nextYearBtn').addEventListener('click', () => {
-        state.year++;
-        saveState();
-        renderAll();
-      });
-      document.getElementById('todayYearBtn').addEventListener('click', () => {
-        state.year = new Date().getFullYear();
-        saveState();
-        renderAll();
-      });
+      document.getElementById('prevYearBtn').addEventListener('click', () => { state.year--; saveState(); renderAll(); });
+      document.getElementById('nextYearBtn').addEventListener('click', () => { state.year++; saveState(); renderAll(); });
+      document.getElementById('todayYearBtn').addEventListener('click', () => { state.year = new Date().getFullYear(); saveState(); renderAll(); });
 
-      // Undo / Redo Buttons
       document.getElementById('undoBtn').addEventListener('click', performUndo);
       document.getElementById('redoBtn').addEventListener('click', performRedo);
-
-      // Theme Toggle
       document.getElementById('themeToggleBtn').addEventListener('click', () => {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
         saveState();
         applyTheme();
       });
-
-      // Print
       document.getElementById('printBtn').addEventListener('click', () => window.print());
 
       // Overflow Menu
@@ -2990,7 +3140,6 @@
         const open = moreMenu.classList.toggle('open');
         moreBtn.setAttribute('aria-expanded', String(open));
       });
-
       document.getElementById('toggleWeekStartBtn').addEventListener('click', () => {
         state.weekStart = state.weekStart === 'monday' ? 'sunday' : 'monday';
         saveState();
@@ -2999,34 +3148,25 @@
         showToast(`Weeks now start on ${state.weekStart === 'monday' ? 'Monday' : 'Sunday'}`);
       });
 
-      // JSON Export / Import
       function exportJson() {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        downloadBlob(blob, `chromayear-backup-${state.year}.json`);
+        downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), `chromayear-backup-${state.year}.json`);
         showToast('JSON backup downloaded');
       }
-
-      document.getElementById('exportJsonMenuBtn').addEventListener('click', () => {
-        moreMenu.classList.remove('open');
-        exportJson();
-      });
+      document.getElementById('exportJsonMenuBtn').addEventListener('click', () => { moreMenu.classList.remove('open'); exportJson(); });
       document.getElementById('backupModalBtn').addEventListener('click', exportJson);
 
       document.getElementById('importJsonMenuBtn').addEventListener('click', () => {
         moreMenu.classList.remove('open');
         document.getElementById('importFileInput').click();
       });
-
       document.getElementById('importFileInput').addEventListener('change', (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
           try {
-            const parsed = JSON.parse(String(reader.result));
-            if (!parsed || !Array.isArray(parsed.calendars) || parsed.calendars.length === 0) {
-              throw new Error('Invalid backup format');
-            }
+            const parsed = normalizeState(JSON.parse(String(reader.result)));
+            if (!parsed) throw new Error('Invalid backup');
             state = parsed;
             activeColorId = getActiveCalendar().colors[0]?.id || null;
             filterColorId = null;
@@ -3043,34 +3183,34 @@
         e.target.value = '';
       });
 
-      // CSV Export (current calendar & year)
       document.getElementById('exportCsvMenuBtn').addEventListener('click', () => {
         moreMenu.classList.remove('open');
         const cal = getActiveCalendar();
         const colorMap = new Map(cal.colors.map(c => [c.id, c]));
         const yearMarks = getYearMarks(cal, state.year);
-        const rows = [['Date', 'Category', 'Color', 'Note']];
+        const rows = [['Date', 'Categories', 'Colors', 'Note']];
         Object.keys(yearMarks).sort().forEach((k) => {
-          const m = yearMarks[k];
-          const c = colorMap.get(m.colorId);
-          if (!c) return;
-          rows.push([k, c.name, c.hex, m.note || '']);
+          const cols = getMarkColors(cal, k, colorMap);
+          const note = yearMarks[k]?.note || '';
+          if (!cols.length && !note) return;
+          rows.push([
+            k,
+            cols.map(c => c.name).join('; '),
+            cols.map(c => c.hex).join('; '),
+            note
+          ]);
         });
         const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
         downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `${slugify(cal.name)}-${state.year}.csv`);
         showToast('CSV exported');
       });
 
-      // Clear Current Year
       document.getElementById('clearYearBtn').addEventListener('click', () => {
         moreMenu.classList.remove('open');
         const cal = getActiveCalendar();
         const prefix = String(state.year) + '-';
         const keys = Object.keys(cal.marks).filter(k => k.startsWith(prefix));
-        if (keys.length === 0) {
-          showToast(`No marks in ${state.year} to clear`);
-          return;
-        }
+        if (keys.length === 0) { showToast(`No marks in ${state.year} to clear`); return; }
         if (!confirm(`Clear all ${keys.length} marked days in ${state.year}?`)) return;
         pushUndo();
         keys.forEach(k => delete cal.marks[k]);
@@ -3079,8 +3219,45 @@
         showToast(`Cleared ${keys.length} days in ${state.year}`);
       });
 
-      // High-Res PNG Export via Canvas
+      // High-Res PNG Export with crisp 1-, 2-, 3-, and 4-color pie circles
       document.getElementById('exportPngBtn').addEventListener('click', exportCalendarPng);
+      function drawCircleColors(ctx, cx, cy, r, cols) {
+        if (cols.length === 1) {
+          ctx.fillStyle = cols[0].hex;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+          return;
+        }
+        if (cols.length === 2) {
+          // Exact 135deg diagonal split: top-left (0.75π..1.75π) and bottom-right (1.75π..2.75π)
+          ctx.fillStyle = cols[0].hex;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, 0.75 * Math.PI, 1.75 * Math.PI);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = cols[1].hex;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, 1.75 * Math.PI, 2.75 * Math.PI);
+          ctx.closePath();
+          ctx.fill();
+          return;
+        }
+        const startOffset = (cols.length === 3 ? -120 : -90) * Math.PI / 180;
+        const step = (Math.PI * 2) / cols.length;
+        cols.forEach((c, idx) => {
+          ctx.fillStyle = c.hex;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, startOffset + idx * step, startOffset + (idx + 1) * step);
+          ctx.closePath();
+          ctx.fill();
+        });
+      }
+
       function exportCalendarPng() {
         const cal = getActiveCalendar();
         const colorMap = new Map(cal.colors.map(c => [c.id, c]));
@@ -3098,16 +3275,14 @@
         ctx.fillStyle = isDark ? '#181c26' : '#ffffff';
         ctx.fillRect(0, 0, W, H);
 
-        // Header
         ctx.fillStyle = isDark ? '#f1f5f9' : '#14181f';
         ctx.font = '700 28px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
         ctx.fillText(`${cal.name} — ${year}`, 48, 60);
 
-        // Legend pills
         const yearMarks = getYearMarks(cal, year);
         const counts = {};
         for (const m of Object.values(yearMarks)) {
-          if (m?.colorId) counts[m.colorId] = (counts[m.colorId] || 0) + 1;
+          (m?.colorIds || []).forEach(cid => { counts[cid] = (counts[cid] || 0) + 1; });
         }
         let lx = 48;
         ctx.font = '600 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
@@ -3124,7 +3299,6 @@
           lx += ctx.measureText(label).width + 38;
         });
 
-        // Divider
         ctx.strokeStyle = isDark ? '#323a4f' : '#e5e7eb';
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -3132,7 +3306,6 @@
         ctx.lineTo(W - 48, 114);
         ctx.stroke();
 
-        // 4x3 Month Grid
         const colW = (W - 96 - 108) / 4;
         const rowH = 258;
         const wkLabels = state.weekStart === 'monday'
@@ -3154,36 +3327,36 @@
           ctx.fillStyle = isDark ? '#667287' : '#98a1ae';
           ctx.font = '600 12px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
           ctx.textAlign = 'center';
-          wkLabels.forEach((w, i) => {
-            ctx.fillText(w, ox + cellW * i + cellW / 2, oy + 26);
-          });
+          wkLabels.forEach((w, i) => ctx.fillText(w, ox + cellW * i + cellW / 2, oy + 26));
 
           const firstDow = new Date(year, m, 1).getDay();
-          const offset = state.weekStart === 'monday'
-            ? (firstDow === 0 ? 6 : firstDow - 1)
-            : firstDow;
+          const offset = state.weekStart === 'monday' ? (firstDow === 0 ? 6 : firstDow - 1) : firstDow;
           const daysInMonth = new Date(year, m + 1, 0).getDate();
 
           for (let d = 1; d <= daysInMonth; d++) {
             const slot = offset + d - 1;
             const cx = ox + (slot % 7) * cellW + cellW / 2;
             const cy = oy + 54 + Math.floor(slot / 7) * 33;
-            const key = formatDateKey(year, m, d);
-            const mark = cal.marks[key];
-            const col = mark ? colorMap.get(mark.colorId) : null;
+            const cols = getMarkColors(cal, formatDateKey(year, m, d), colorMap);
 
-            if (col) {
-              ctx.fillStyle = col.hex;
-              ctx.beginPath();
-              ctx.arc(cx, cy - 4, 14, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.fillStyle = getContrastText(col.hex);
-              ctx.font = '600 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+            if (cols.length > 0) {
+              drawCircleColors(ctx, cx, cy - 4, 14, cols);
+              const visual = getDayVisualStyle(cols);
+              ctx.save();
+              ctx.fillStyle = visual.color;
+              if (cols.length > 1) {
+                ctx.shadowColor = visual.color === '#FFFFFF' ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.65)';
+                ctx.shadowBlur = 3;
+                ctx.shadowOffsetY = 1;
+              }
+              ctx.font = '700 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+              ctx.fillText(String(d), cx, cy + 1);
+              ctx.restore();
             } else {
               ctx.fillStyle = isDark ? '#e2e8f0' : '#1f2937';
               ctx.font = '500 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+              ctx.fillText(String(d), cx, cy + 1);
             }
-            ctx.fillText(String(d), cx, cy + 1);
           }
         }
 
@@ -3229,7 +3402,6 @@
       document.getElementById('mobileCloseBtn').addEventListener('click', closeMobileSidebar);
       document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
 
-      // Global Pointer & Keyboard Handlers
       window.addEventListener('pointerup', () => { isDragging = false; dragAction = null; dragTouched.clear(); });
       window.addEventListener('pointercancel', () => { isDragging = false; dragAction = null; dragTouched.clear(); });
 
@@ -3246,11 +3418,7 @@
       document.addEventListener('keydown', (e) => {
         const tag = document.activeElement?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA') {
-          if (e.key === 'Escape') {
-            closeColorModal();
-            calModal.classList.remove('open');
-            closePopover();
-          }
+          if (e.key === 'Escape') { closeColorModal(); calModal.classList.remove('open'); closePopover(); }
           return;
         }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
@@ -3258,32 +3426,14 @@
           if (e.shiftKey) performRedo(); else performUndo();
           return;
         }
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
-          e.preventDefault();
-          performRedo();
-          return;
-        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); performRedo(); return; }
         if (e.key === 'Escape') {
-          closeColorModal();
-          calModal.classList.remove('open');
-          closePopover();
-          if (filterColorId) {
-            filterColorId = null;
-            renderCalendarGrid();
-            renderProgressAndDetails();
-          }
+          closeColorModal(); calModal.classList.remove('open'); closePopover();
+          if (filterColorId) { filterColorId = null; renderCalendarGrid(); renderProgressAndDetails(); }
           return;
         }
-        if (e.key.toLowerCase() === 'e') {
-          activeTool = activeTool === 'eraser' ? 'paint' : 'eraser';
-          renderColors();
-          return;
-        }
-        if (e.key.toLowerCase() === 'n') {
-          activeTool = activeTool === 'note' ? 'paint' : 'note';
-          renderColors();
-          return;
-        }
+        if (e.key.toLowerCase() === 'e') { activeTool = activeTool === 'eraser' ? 'paint' : 'eraser'; renderColors(); return; }
+        if (e.key.toLowerCase() === 'n') { activeTool = activeTool === 'note' ? 'paint' : 'note'; renderColors(); return; }
         const digit = parseInt(e.key, 10);
         if (digit >= 1 && digit <= 9) {
           const cal = getActiveCalendar();
@@ -3295,11 +3445,9 @@
         }
       });
 
-      // Modal backdrop clicks
       colorModal.addEventListener('click', (e) => { if (e.target === colorModal) closeColorModal(); });
       calModal.addEventListener('click', (e) => { if (e.target === calModal) calModal.classList.remove('open'); });
 
-      // Initial render
       renderAll();
     })();
   </script>
