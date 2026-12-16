@@ -1,0 +1,3307 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChromaYear — Multi-Color Year Calendar</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 36'%3E%3Ccircle cx='15' cy='18' r='9.5' fill='none' stroke='%2300B59D' stroke-width='4'/%3E%3Ccircle cx='49' cy='18' r='9.5' fill='none' stroke='%2300B59D' stroke-width='4'/%3E%3Ccircle cx='32' cy='18' r='14' fill='%23F41F5C'/%3E%3C/svg%3E" />
+  <meta name="description" content="A clean, free year-at-a-glance calendar for marking dates with multiple custom colors, notes, targets, and instant local persistence." />
+  <style>
+    :root {
+      --bg-page: #f5f6f8;
+      --bg-sidebar: #ffffff;
+      --bg-card: #ffffff;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #f3f4f6;
+      --bg-hover: #f0f2f5;
+      --border-subtle: #ebedf0;
+      --border-strong: #dde1e7;
+      --text-primary: #14181f;
+      --text-secondary: #5c6573;
+      --text-muted: #98a1ae;
+      --text-faint: #cbd1da;
+      --brand-teal: #00b59d;
+      --brand-teal-hover: #009f8a;
+      --brand-pink: #f41f5c;
+      --track-bg: #e7eaef;
+      --today-ring: #3b4252;
+      --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 16px rgba(16, 24, 40, 0.025);
+      --shadow-popover: 0 10px 30px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+      --radius-card: 16px;
+      --radius-md: 10px;
+      --radius-pill: 9999px;
+      --sidebar-w: 248px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0f1117;
+      --bg-sidebar: #161922;
+      --bg-card: #181c26;
+      --bg-elevated: #202534;
+      --bg-subtle: #232938;
+      --bg-hover: #282f40;
+      --border-subtle: #252b3b;
+      --border-strong: #323a4f;
+      --text-primary: #f1f5f9;
+      --text-secondary: #9aa5b8;
+      --text-muted: #667287;
+      --text-faint: #3c4659;
+      --track-bg: #2a3142;
+      --today-ring: #e2e8f0;
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.32);
+      --shadow-popover: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text-primary);
+      background: var(--bg-page);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      padding: 0;
+    }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--brand-teal);
+      outline-offset: 2px;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      padding: 22px 16px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 40;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 6px 20px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .mobile-close-btn {
+      display: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+    }
+    .mobile-close-btn:hover { background: var(--bg-hover); }
+
+    .btn-primary-add {
+      width: 100%;
+      height: 44px;
+      border-radius: var(--radius-pill);
+      background: var(--brand-teal);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0, 181, 157, 0.22);
+      transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .btn-primary-add:hover {
+      background: var(--brand-teal-hover);
+      box-shadow: 0 4px 12px rgba(0, 181, 157, 0.28);
+    }
+    .btn-primary-add:active { transform: scale(0.985); }
+
+    .sidebar-divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 18px 2px;
+    }
+
+    .sidebar-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px 8px;
+    }
+
+    .sidebar-section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .count-badge-pink {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: var(--brand-pink);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section-action-btn {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand-teal);
+      padding: 3px 7px;
+      border-radius: 6px;
+      transition: background 0.15s ease;
+    }
+    .section-action-btn:hover { background: rgba(0, 181, 157, 0.1); }
+
+    /* Brush / Color Palette List */
+    .color-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .color-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      transition: background 0.14s ease, box-shadow 0.14s ease;
+      cursor: pointer;
+      position: relative;
+      border: 1.5px solid transparent;
+    }
+    .color-item:hover { background: var(--bg-hover); }
+    .color-item.active {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .color-swatch-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+    .color-item.active .color-swatch-dot {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 2px var(--bg-sidebar), 0 0 0 4px currentColor;
+    }
+
+    .color-item-label {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .color-item-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      background: var(--bg-page);
+    }
+
+    .color-item-actions {
+      display: none;
+      align-items: center;
+      gap: 2px;
+    }
+    .color-item:hover .color-item-actions,
+    .color-item:focus-within .color-item-actions {
+      display: flex;
+    }
+    .color-item:hover .color-item-count { display: none; }
+
+    .mini-icon-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: background 0.12s, color 0.12s;
+    }
+    .mini-icon-btn:hover { background: var(--border-subtle); color: var(--text-primary); }
+    .mini-icon-btn.danger:hover { background: rgba(244, 31, 92, 0.12); color: var(--brand-pink); }
+
+    /* Tool Mode Pills (Eraser & Note) */
+    .tool-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tool-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 8px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1.5px solid transparent;
+      transition: all 0.14s ease;
+    }
+    .tool-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .tool-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    /* Calendars List */
+    .calendar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .calendar-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .calendar-nav-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .calendar-nav-item.active {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .calendar-nav-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .calendar-nav-actions {
+      display: none;
+      gap: 2px;
+    }
+    .calendar-nav-item:hover .calendar-nav-actions { display: flex; }
+
+    /* Sidebar Footer */
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-quick-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .footer-chip {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.14s ease;
+    }
+    .footer-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      transition: border-color 0.15s ease;
+    }
+    .profile-pill:hover { border-color: var(--border-strong); }
+
+    .avatar-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      background: var(--brand-pink);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .profile-meta {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+    }
+    .profile-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+    .profile-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Main Content Area */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 28px 32px;
+    }
+
+    /* Top Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .calendar-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .calendar-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: text;
+      padding: 2px 6px;
+      margin-left: -6px;
+      border-radius: 8px;
+      transition: background 0.14s ease;
+    }
+    .calendar-title:hover { background: var(--bg-hover); }
+
+    .calendar-title-input {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      border: 1.5px solid var(--brand-teal);
+      border-radius: 8px;
+      padding: 2px 8px;
+      margin-left: -6px;
+      min-width: 180px;
+      max-width: 420px;
+      outline: none;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Quick Brush Strip in Header */
+    .quick-brush-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .quick-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      position: relative;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .quick-dot:hover { transform: scale(1.14); }
+    .quick-dot.active {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px var(--text-primary);
+    }
+
+    .header-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .icon-circle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .icon-circle-btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .icon-circle-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Progress Bar Row */
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .progress-track-wrap {
+      flex: 1;
+      position: relative;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: var(--radius-pill);
+      background: var(--track-bg);
+      overflow: hidden;
+      display: flex;
+      gap: 1px;
+    }
+
+    .progress-segment {
+      height: 100%;
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      min-width: 0;
+    }
+    .progress-segment:first-child { border-top-left-radius: 9999px; border-bottom-left-radius: 9999px; }
+    .progress-segment:last-child { border-top-right-radius: 9999px; border-bottom-right-radius: 9999px; }
+
+    .target-chevron {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 22px;
+      pointer-events: none;
+      color: var(--brand-teal);
+      transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-details-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .btn-details-toggle:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-hover);
+    }
+    .btn-details-toggle svg {
+      transition: transform 0.2s ease;
+      color: var(--text-secondary);
+    }
+    .btn-details-toggle.open svg { transform: rotate(90deg); }
+
+    /* Expandable Details Drawer */
+    .details-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      display: none;
+      animation: fadeSlideIn 0.18s ease-out;
+    }
+    .details-panel.open { display: block; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .details-top-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 14px;
+    }
+
+    .details-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .stat-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .stat-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .target-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .target-input {
+      width: 66px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      padding: 0 8px;
+      font-weight: 600;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .details-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .breakdown-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-subtle);
+      background: var(--bg-page);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: all 0.14s ease;
+    }
+    .breakdown-chip:hover { border-color: var(--border-strong); }
+    .breakdown-chip.filtered {
+      border-color: var(--text-primary);
+      background: var(--bg-card);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+    .breakdown-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+    .breakdown-num {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .details-bottom {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .ranges-wrap-title, .spark-wrap-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .ranges-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 100px;
+      overflow-y: auto;
+    }
+
+    .range-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .range-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+    }
+    .range-pill-days {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .month-spark-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 5px;
+      align-items: end;
+      height: 68px;
+      padding-top: 8px;
+    }
+    .spark-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .spark-bar-wrap {
+      width: 100%;
+      max-width: 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: var(--bg-subtle);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .spark-seg { width: 100%; transition: height 0.25s ease; }
+    .spark-month {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Main Calendar Card */
+    .calendar-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 26px 30px 34px;
+      flex: 1;
+    }
+
+    .year-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-strong);
+      gap: 12px;
+    }
+
+    .year-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .year-label {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      min-width: 48px;
+    }
+
+    .year-arrow-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .year-arrow-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+    .year-today-btn {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-page);
+      transition: all 0.14s ease;
+    }
+    .year-today-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .year-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .filter-active-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .filter-clear-x {
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-left: 2px;
+    }
+
+    /* 4-Column Month Grid */
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 34px 36px;
+      user-select: none;
+    }
+
+    .month-block {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .month-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .month-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .month-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .weekdays-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .weekday-cell {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 2px 0;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      row-gap: 6px;
+      column-gap: 2px;
+      justify-items: center;
+      align-items: center;
+    }
+
+    .day-cell {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      position: relative;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.12s ease, opacity 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .day-cell:hover {
+      background: var(--bg-hover);
+    }
+    .day-cell:active { transform: scale(0.9); }
+
+    .day-cell.marked {
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+    .day-cell.marked:hover {
+      filter: brightness(0.94);
+    }
+
+    .day-cell.today:not(.marked) {
+      box-shadow: inset 0 0 0 1.5px var(--today-ring);
+      font-weight: 600;
+    }
+    .day-cell.today.marked {
+      box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 3.5px var(--today-ring);
+    }
+
+    .day-cell.dimmed {
+      opacity: 0.22;
+    }
+
+    .day-cell.weekend:not(.marked) {
+      color: var(--text-secondary);
+    }
+
+    .day-note-dot {
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 4px;
+      border-radius: 9999px;
+      pointer-events: none;
+    }
+
+    /* Floating Hover Tooltip */
+    .day-tooltip {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      background: #14181f;
+      color: #ffffff;
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      line-height: 1.35;
+      max-width: 240px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+    .day-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .tooltip-date {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .tooltip-cat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #d1d5db;
+    }
+    .tooltip-note {
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f3f4f6;
+      word-break: break-word;
+    }
+
+    /* Dropdown Menu */
+    .menu-anchor { position: relative; }
+
+    .dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      width: 230px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      box-shadow: var(--shadow-popover);
+      padding: 6px;
+      z-index: 70;
+      display: none;
+    }
+    .dropdown-menu.open { display: block; animation: fadeSlideIn 0.14s ease-out; }
+
+    .dropdown-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      text-align: left;
+      transition: background 0.12s ease;
+    }
+    .dropdown-item:hover { background: var(--bg-hover); }
+    .dropdown-item.danger { color: var(--brand-pink); }
+    .dropdown-item.danger:hover { background: rgba(244, 31, 92, 0.09); }
+    .dropdown-sep {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 5px 4px;
+    }
+    .dropdown-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .dropdown-meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Day Inspector Popover (Right-click or Note mode) */
+    .day-popover {
+      position: fixed;
+      z-index: 80;
+      width: 272px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      box-shadow: var(--shadow-popover);
+      padding: 14px;
+      display: none;
+    }
+    .day-popover.open { display: block; animation: fadeSlideIn 0.14s ease-out; }
+
+    .popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .popover-date-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .popover-colors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .popover-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+    }
+    .popover-swatch:hover { transform: scale(1.12); }
+    .popover-swatch.selected {
+      box-shadow: 0 0 0 2px var(--bg-elevated), 0 0 0 4px var(--text-primary);
+    }
+    .popover-swatch-clear {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px dashed var(--border-strong);
+    }
+
+    .popover-textarea {
+      width: 100%;
+      min-height: 64px;
+      resize: vertical;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      padding: 8px 10px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .popover-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      box-shadow: var(--shadow-popover);
+      padding: 20px 22px;
+      animation: fadeSlideIn 0.16s ease-out;
+    }
+
+    .modal-title {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .form-field {
+      margin-bottom: 14px;
+    }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      padding: 0 11px;
+      font-size: 14px;
+    }
+
+    .preset-swatches {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .preset-swatch-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      transition: transform 0.12s ease;
+      justify-self: center;
+    }
+    .preset-swatch-btn:hover { transform: scale(1.12); }
+    .preset-swatch-btn.selected {
+      box-shadow: 0 0 0 2px var(--bg-elevated), 0 0 0 4px var(--text-primary);
+    }
+
+    .custom-color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .color-picker-native {
+      width: 40px;
+      height: 34px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 2px;
+      background: var(--bg-page);
+      cursor: pointer;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .btn-secondary {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: background 0.14s ease;
+    }
+    .btn-secondary:hover { background: var(--bg-hover); }
+
+    .btn-primary {
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 9px;
+      background: var(--brand-teal);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.14s ease;
+    }
+    .btn-primary:hover { background: var(--brand-teal-hover); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #14181f;
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 120;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      z-index: 35;
+    }
+    .sidebar-backdrop.open { display: block; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1240px) {
+      .months-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 28px; }
+    }
+
+    @media (max-width: 960px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+        box-shadow: var(--shadow-popover);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .mobile-close-btn { display: inline-flex; }
+      .main-area { padding: 16px 18px 28px; }
+      .months-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 24px; }
+      .details-bottom { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .quick-brush-bar { display: none; }
+      .calendar-card { padding: 18px 16px 24px; }
+      .months-grid { grid-template-columns: 1fr; gap: 26px; }
+      .year-hint { display: none; }
+      .calendar-title { font-size: 20px; }
+    }
+
+    /* Print Stylesheet */
+    @media print {
+      body { background: #ffffff !important; color: #111827 !important; }
+      .sidebar, .header-right, .btn-details-toggle, .year-arrow-btn, .year-today-btn, .year-hint, .mobile-menu-btn { display: none !important; }
+      .main-area { padding: 0 !important; }
+      .calendar-card { box-shadow: none !important; border: none !important; padding: 0 !important; }
+      .months-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 18px 16px !important; }
+      .day-cell { width: 26px !important; height: 26px !important; font-size: 11px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .progress-segment, .breakdown-dot { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .details-panel { display: block !important; box-shadow: none !important; border: 1px solid #e5e7eb !important; margin-bottom: 14px !important; }
+      .target-control, .details-bottom { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Calendar navigation and colors">
+      <div class="sidebar-brand">
+        <div class="brand-mark">
+          <!-- Minimalist three-circle emblem inspired by reference -->
+          <svg width="48" height="28" viewBox="0 0 64 36" fill="none" aria-hidden="true">
+            <circle cx="15" cy="18" r="9.5" stroke="#00B59D" stroke-width="3.6" />
+            <circle cx="49" cy="18" r="9.5" stroke="#00B59D" stroke-width="3.6" />
+            <circle cx="32" cy="18" r="14" fill="#F41F5C" />
+          </svg>
+          <span class="brand-name">ChromaYear</span>
+        </div>
+        <button id="mobileCloseBtn" class="mobile-close-btn" aria-label="Close sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <button id="addCalendarBtn" class="btn-primary-add">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Add</span>
+      </button>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- Color Palette / Brushes -->
+      <div class="sidebar-section-header">
+        <span class="sidebar-section-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          Colors
+        </span>
+        <button id="addColorBtn" class="section-action-btn">+ New</button>
+      </div>
+
+      <div id="colorList" class="color-list" role="radiogroup" aria-label="Marker colors"></div>
+
+      <div class="tool-row">
+        <button id="eraserToolBtn" class="tool-btn" title="Eraser tool (E)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+          Eraser
+        </button>
+        <button id="noteToolBtn" class="tool-btn" title="Click any day to add notes (N)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          Notes
+        </button>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- Calendars Section -->
+      <div class="sidebar-section-header">
+        <span class="sidebar-section-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Calendars
+          <span id="calendarsCountBadge" class="count-badge-pink">1</span>
+        </span>
+      </div>
+
+      <div id="calendarList" class="calendar-list"></div>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <div class="footer-quick-actions">
+          <button id="exportPngBtn" class="footer-chip" title="Download high-res PNG image">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            PNG
+          </button>
+          <button id="printBtn" class="footer-chip" title="Print or save PDF">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+            Print
+          </button>
+          <button id="themeToggleBtn" class="footer-chip" title="Toggle light / dark theme">
+            <svg id="themeIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+        <button id="backupModalBtn" class="profile-pill" title="Backup, import, or export your calendars">
+          <span class="avatar-circle" id="workspaceAvatar">C</span>
+          <div class="profile-meta">
+            <div class="profile-name">Local Workspace</div>
+            <div class="profile-sub">Auto-saved · Backup</div>
+          </div>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <div id="titleContainer" class="calendar-title-wrap">
+            <h1 id="calendarTitle" class="calendar-title" title="Click to rename calendar">Holiday Leave</h1>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div id="quickBrushBar" class="quick-brush-bar" aria-label="Quick color switcher"></div>
+
+          <div class="header-pill-group">
+            <button id="undoBtn" class="icon-circle-btn" title="Undo (Ctrl+Z)" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            </button>
+            <button id="redoBtn" class="icon-circle-btn" title="Redo (Ctrl+Y)" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+            </button>
+          </div>
+
+          <div class="menu-anchor">
+            <button id="moreMenuBtn" class="icon-circle-btn" style="background: var(--bg-card); border: 1px solid var(--border-subtle);" aria-label="Calendar options" aria-expanded="false">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+            </button>
+            <div id="moreMenu" class="dropdown-menu" role="menu">
+              <button id="toggleWeekStartBtn" class="dropdown-item" role="menuitem">
+                <span class="dropdown-left">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+                  Week starts on
+                </span>
+                <span id="weekStartLabel" class="dropdown-meta">Monday</span>
+              </button>
+              <button id="exportJsonMenuBtn" class="dropdown-item" role="menuitem">
+                <span class="dropdown-left">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Export JSON backup
+                </span>
+              </button>
+              <button id="importJsonMenuBtn" class="dropdown-item" role="menuitem">
+                <span class="dropdown-left">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Import JSON backup
+                </span>
+              </button>
+              <button id="exportCsvMenuBtn" class="dropdown-item" role="menuitem">
+                <span class="dropdown-left">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  Export CSV (year)
+                </span>
+              </button>
+              <div class="dropdown-sep"></div>
+              <button id="clearYearBtn" class="dropdown-item danger" role="menuitem">
+                <span class="dropdown-left">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  Clear marks in <span id="clearYearSpan">2027</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Progress Bar + Show Details -->
+      <section class="progress-row" aria-label="Year progress summary">
+        <div id="progressTrackWrap" class="progress-track-wrap" title="Click to toggle details">
+          <div id="progressTrack" class="progress-track"></div>
+          <div id="targetChevron" class="target-chevron" aria-hidden="true">
+            <svg width="10" height="22" viewBox="0 0 10 22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 2.5L5 5.5L8 2.5"/>
+              <path d="M2 19.5L5 16.5L8 19.5"/>
+            </svg>
+          </div>
+        </div>
+        <button id="detailsToggleBtn" class="btn-details-toggle" aria-expanded="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          <span>Show details</span>
+        </button>
+      </section>
+
+      <!-- Expandable Details Drawer -->
+      <section id="detailsPanel" class="details-panel" aria-label="Calendar breakdown details">
+        <div class="details-top-grid">
+          <div class="details-stats">
+            <div class="stat-block">
+              <span class="stat-label">Marked in <span id="detailYearStat">2027</span></span>
+              <span class="stat-value"><span id="statTotalDays">0</span> <span class="stat-sub">days</span></span>
+            </div>
+            <div class="stat-block">
+              <span class="stat-label">Target Allowance</span>
+              <span class="stat-value"><span id="statRemaining">—</span></span>
+            </div>
+            <div class="stat-block">
+              <span class="stat-label">Longest Block</span>
+              <span class="stat-value"><span id="statLongestBlock">0</span> <span class="stat-sub">days</span></span>
+            </div>
+          </div>
+          <label class="target-control">
+            <span>Target days:</span>
+            <input id="targetDaysInput" type="number" min="0" max="366" class="target-input" />
+          </label>
+        </div>
+
+        <div id="detailsBreakdown" class="details-breakdown"></div>
+
+        <div class="details-bottom">
+          <div>
+            <div class="ranges-wrap-title">Marked Date Blocks</div>
+            <div id="rangesList" class="ranges-list"></div>
+          </div>
+          <div>
+            <div class="spark-wrap-title">Monthly Distribution</div>
+            <div id="monthSparkGrid" class="month-spark-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Calendar Card -->
+      <section class="calendar-card" aria-label="Full year calendar">
+        <div class="year-bar">
+          <div class="year-nav">
+            <button id="prevYearBtn" class="year-arrow-btn" aria-label="Previous year">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <span id="yearLabel" class="year-label">2027</span>
+            <button id="nextYearBtn" class="year-arrow-btn" aria-label="Next year">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button id="todayYearBtn" class="year-today-btn">Today</button>
+          </div>
+          <div class="year-hint">
+            <span id="filterBadgeContainer"></span>
+            <span id="interactionHint">Click or drag days to paint · Right-click for notes · Shift+click for range</span>
+          </div>
+        </div>
+
+        <div id="monthsGrid" class="months-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Tooltip -->
+  <div id="dayTooltip" class="day-tooltip" role="tooltip"></div>
+
+  <!-- Day Popover (Right-click / Note mode) -->
+  <div id="dayPopover" class="day-popover" role="dialog" aria-label="Edit day color and note">
+    <div class="popover-head">
+      <span id="popoverDateTitle" class="popover-date-title"></span>
+      <button id="popoverCloseBtn" class="mini-icon-btn" aria-label="Close">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="popoverColors" class="popover-colors"></div>
+    <textarea id="popoverNoteInput" class="popover-textarea" placeholder="Add a note for this day (optional)..."></textarea>
+    <div class="popover-footer">
+      <button id="popoverCancelBtn" class="btn-secondary" style="height:31px;font-size:12px;">Cancel</button>
+      <button id="popoverSaveBtn" class="btn-primary" style="height:31px;font-size:12px;">Save</button>
+    </div>
+  </div>
+
+  <!-- Color Editor Modal -->
+  <div id="colorModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="colorModalTitle">
+    <div class="modal-card">
+      <h2 id="colorModalTitle" class="modal-title">Add Color</h2>
+      <div class="form-field">
+        <label class="form-label" for="colorLabelInput">Label Name</label>
+        <input id="colorLabelInput" class="form-input" type="text" maxlength="32" placeholder="e.g. Vacation, Remote, Gym" />
+      </div>
+      <div class="form-field">
+        <label class="form-label">Pick a Color</label>
+        <div id="presetSwatches" class="preset-swatches"></div>
+        <div class="custom-color-row">
+          <input id="colorHexPicker" type="color" class="color-picker-native" value="#F41F5C" />
+          <input id="colorHexText" type="text" class="form-input" style="height:34px;font-family:monospace;text-transform:uppercase;" maxlength="7" value="#F41F5C" />
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="checkbox-row">
+          <input id="colorCountGoalCheck" type="checkbox" checked />
+          <span>Count toward progress bar &amp; target allowance</span>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button id="colorModalCancel" class="btn-secondary">Cancel</button>
+        <button id="colorModalSave" class="btn-primary">Save Color</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Calendar Modal -->
+  <div id="calendarModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="calendarModalTitle">
+    <div class="modal-card">
+      <h2 id="calendarModalTitle" class="modal-title">New Calendar</h2>
+      <div class="form-field">
+        <label class="form-label" for="newCalNameInput">Calendar Name</label>
+        <input id="newCalNameInput" class="form-input" type="text" maxlength="40" placeholder="e.g. Work Travel, Habit Tracker" />
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="newCalTargetInput">Annual Target / Allowance (days, 0 to hide)</label>
+        <input id="newCalTargetInput" class="form-input" type="number" min="0" max="366" value="25" />
+      </div>
+      <div class="modal-actions">
+        <button id="calendarModalCancel" class="btn-secondary">Cancel</button>
+        <button id="calendarModalSave" class="btn-primary">Create Calendar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden File Input for JSON Import -->
+  <input id="importFileInput" type="file" accept="application/json,.json" hidden />
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'chromayear_calendar_v1';
+      const MONTHS = [
+        'January', 'February', 'March', 'April',
+        'May', 'June', 'July', 'August',
+        'September', 'October', 'November', 'December'
+      ];
+      const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const PRESET_COLORS = [
+        '#F41F5C', '#00B59D', '#F59E0B', '#3B82F6',
+        '#8B5CF6', '#10B981', '#EC4899', '#EF4444',
+        '#06B6D4', '#6366F1', '#84CC16', '#F97316',
+        '#14B8A6', '#A855F7', '#EAB308', '#475569'
+      ];
+
+      // Safe localStorage wrapper (never crashes in restricted contexts)
+      const safeStorage = {
+        get(key) {
+          try { return window.localStorage.getItem(key); } catch (_) { return null; }
+        },
+        set(key, val) {
+          try { window.localStorage.setItem(key, val); } catch (_) {}
+        }
+      };
+
+      function uid(prefix) {
+        return prefix + '_' + Math.random().toString(36).slice(2, 9);
+      }
+
+      function createDefaultState() {
+        const calId = 'cal_default';
+        const cPink = 'col_holiday';
+        const cTeal = 'col_public';
+        const cAmber = 'col_personal';
+        const cBlue = 'col_travel';
+        const cViolet = 'col_remote';
+
+        // Preload the dates shown in the user's reference screenshot plus a few multi-color examples
+        const initialMarks = {
+          '2027-01-01': { colorId: cTeal, note: "New Year's Day" },
+          '2027-01-04': { colorId: cPink, note: '' },
+          '2027-03-12': { colorId: cPink, note: '' },
+          '2027-03-15': { colorId: cPink, note: 'Spring Break' },
+          '2027-03-16': { colorId: cPink, note: 'Spring Break' },
+          '2027-03-17': { colorId: cPink, note: 'Spring Break' },
+          '2027-03-19': { colorId: cPink, note: '' },
+          '2027-03-22': { colorId: cPink, note: '' },
+          '2027-03-23': { colorId: cPink, note: '' },
+          '2027-03-29': { colorId: cPink, note: '' },
+          '2027-05-03': { colorId: cPink, note: '' },
+          '2027-05-17': { colorId: cPink, note: '' },
+          '2027-05-31': { colorId: cTeal, note: 'Spring Bank Holiday' },
+          '2027-06-07': { colorId: cPink, note: '' },
+          '2027-06-12': { colorId: cPink, note: '' },
+          '2027-07-15': { colorId: cBlue, note: 'Summer Trip' },
+          '2027-07-16': { colorId: cBlue, note: 'Summer Trip' },
+          '2027-08-30': { colorId: cTeal, note: 'Summer Bank Holiday' }
+        };
+
+        return {
+          theme: 'light',
+          weekStart: 'monday', // 'monday' | 'sunday'
+          year: 2027,
+          activeCalendarId: calId,
+          calendars: [
+            {
+              id: calId,
+              name: 'Holiday Leave',
+              targetDays: 25,
+              colors: [
+                { id: cPink, name: 'Holiday Leave', hex: '#F41F5C', countInGoal: true },
+                { id: cTeal, name: 'Public Holiday', hex: '#00B59D', countInGoal: true },
+                { id: cBlue, name: 'Travel & Trips', hex: '#3B82F6', countInGoal: true },
+                { id: cAmber, name: 'Personal / Sick', hex: '#F59E0B', countInGoal: true },
+                { id: cViolet, name: 'Work Remote', hex: '#8B5CF6', countInGoal: false }
+              ],
+              marks: initialMarks
+            }
+          ]
+        };
+      }
+
+      function loadState() {
+        const raw = safeStorage.get(STORAGE_KEY);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.calendars) && parsed.calendars.length > 0) {
+              return parsed;
+            }
+          } catch (_) {}
+        }
+        return createDefaultState();
+      }
+
+      let state = loadState();
+      let activeTool = 'paint'; // 'paint' | 'eraser' | 'note'
+      let activeColorId = getActiveCalendar().colors[0]?.id || null;
+      let filterColorId = null;
+      let detailsOpen = false;
+      let lastClickedDate = null;
+
+      // Undo / Redo stacks (store deep copies of active calendar marks)
+      let undoStack = [];
+      let redoStack = [];
+
+      // Drag-paint state
+      let isDragging = false;
+      let dragAction = null; // 'paint' | 'erase'
+      let dragTouched = new Set();
+
+      // Modal editing state
+      let editingColorId = null;
+      let popoverDateKey = null;
+      let popoverSelectedColor = null;
+
+      function getActiveCalendar() {
+        let cal = state.calendars.find(c => c.id === state.activeCalendarId);
+        if (!cal) {
+          cal = state.calendars[0];
+          state.activeCalendarId = cal.id;
+        }
+        return cal;
+      }
+
+      function saveState() {
+        safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function pushUndo() {
+        const cal = getActiveCalendar();
+        undoStack.push({
+          calId: cal.id,
+          marks: JSON.parse(JSON.stringify(cal.marks))
+        });
+        if (undoStack.length > 50) undoStack.shift();
+        redoStack = [];
+        updateUndoButtons();
+      }
+
+      function performUndo() {
+        if (!undoStack.length) return;
+        const cal = getActiveCalendar();
+        const prev = undoStack.pop();
+        if (prev.calId !== cal.id) {
+          state.activeCalendarId = prev.calId;
+        }
+        const targetCal = getActiveCalendar();
+        redoStack.push({
+          calId: targetCal.id,
+          marks: JSON.parse(JSON.stringify(targetCal.marks))
+        });
+        targetCal.marks = prev.marks;
+        saveState();
+        renderAll();
+        showToast('Undid last change');
+      }
+
+      function performRedo() {
+        if (!redoStack.length) return;
+        const next = redoStack.pop();
+        state.activeCalendarId = next.calId;
+        const targetCal = getActiveCalendar();
+        undoStack.push({
+          calId: targetCal.id,
+          marks: JSON.parse(JSON.stringify(targetCal.marks))
+        });
+        targetCal.marks = next.marks;
+        saveState();
+        renderAll();
+        showToast('Redid change');
+      }
+
+      function updateUndoButtons() {
+        document.getElementById('undoBtn').disabled = undoStack.length === 0;
+        document.getElementById('redoBtn').disabled = redoStack.length === 0;
+      }
+
+      // Contrast helper for crisp text inside any user-picked color circle
+      function getContrastText(hex) {
+        const clean = (hex || '#000000').replace('#', '');
+        const r = parseInt(clean.slice(0, 2), 16) || 0;
+        const g = parseInt(clean.slice(2, 4), 16) || 0;
+        const b = parseInt(clean.slice(4, 6), 16) || 0;
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        return lum > 0.67 ? '#111827' : '#FFFFFF';
+      }
+
+      function formatDateKey(year, monthIndex, day) {
+        return `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      }
+
+      function parseDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function formatPrettyDate(key) {
+        const d = parseDateKey(key);
+        return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+      }
+
+      function getTodayKey() {
+        const now = new Date();
+        return formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+      }
+
+      function getYearMarks(cal, year) {
+        const prefix = String(year) + '-';
+        const out = {};
+        for (const [k, v] of Object.entries(cal.marks)) {
+          if (k.startsWith(prefix)) out[k] = v;
+        }
+        return out;
+      }
+
+      // Compute consecutive date blocks for details view
+      function computeBlocks(cal, year) {
+        const yearMarks = getYearMarks(cal, year);
+        const keys = Object.keys(yearMarks).sort();
+        const blocks = [];
+        for (const key of keys) {
+          const entry = yearMarks[key];
+          if (!entry || !entry.colorId) continue;
+          const curDate = parseDateKey(key);
+          const last = blocks[blocks.length - 1];
+          if (last && last.colorId === entry.colorId) {
+            const prevDate = parseDateKey(last.end);
+            const diffDays = Math.round((curDate - prevDate) / 86400000);
+            if (diffDays === 1) {
+              last.end = key;
+              last.days += 1;
+              continue;
+            }
+          }
+          blocks.push({ start: key, end: key, colorId: entry.colorId, days: 1 });
+        }
+        return blocks;
+      }
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('visible'), 2200);
+      }
+
+      // Apply single cell mark change
+      function applyMark(dateKey, action) {
+        const cal = getActiveCalendar();
+        const existing = cal.marks[dateKey];
+        if (action === 'erase') {
+          if (!existing) return false;
+          delete cal.marks[dateKey];
+          return true;
+        }
+        if (!activeColorId) return false;
+        if (existing && existing.colorId === activeColorId) return false;
+        cal.marks[dateKey] = {
+          colorId: activeColorId,
+          note: existing ? existing.note || '' : ''
+        };
+        return true;
+      }
+
+      // Paint range for Shift+Click
+      function paintRange(startKey, endKey) {
+        const cal = getActiveCalendar();
+        const d1 = parseDateKey(startKey);
+        const d2 = parseDateKey(endKey);
+        const from = d1 <= d2 ? d1 : d2;
+        const to = d1 <= d2 ? d2 : d1;
+        pushUndo();
+        const action = activeTool === 'eraser' ? 'erase' : 'paint';
+        let count = 0;
+        const cur = new Date(from);
+        while (cur <= to) {
+          const k = formatDateKey(cur.getFullYear(), cur.getMonth(), cur.getDate());
+          if (applyMark(k, action)) count++;
+          cur.setDate(cur.getDate() + 1);
+        }
+        saveState();
+        renderAll();
+        if (count > 0) {
+          showToast(action === 'erase' ? `Cleared ${count} days` : `Marked ${count} days`);
+        }
+      }
+
+      // Render Theme
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const icon = document.getElementById('themeIcon');
+        if (state.theme === 'dark') {
+          icon.innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+        } else {
+          icon.innerHTML = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+        }
+      }
+
+      // Render Sidebar Colors & Quick Header Dots
+      function renderColors() {
+        const cal = getActiveCalendar();
+        if (activeColorId && !cal.colors.some(c => c.id === activeColorId)) {
+          activeColorId = cal.colors[0]?.id || null;
+        }
+        const yearMarks = getYearMarks(cal, state.year);
+        const counts = {};
+        for (const m of Object.values(yearMarks)) {
+          if (m && m.colorId) counts[m.colorId] = (counts[m.colorId] || 0) + 1;
+        }
+
+        const listEl = document.getElementById('colorList');
+        listEl.innerHTML = '';
+
+        const quickBar = document.getElementById('quickBrushBar');
+        quickBar.innerHTML = '';
+
+        cal.colors.forEach((col, idx) => {
+          const isSelected = activeTool === 'paint' && activeColorId === col.id;
+          const row = document.createElement('div');
+          row.className = 'color-item' + (isSelected ? ' active' : '');
+          row.setAttribute('role', 'radio');
+          row.setAttribute('aria-checked', String(isSelected));
+          row.title = `${col.name} (Shortcut: ${idx < 9 ? idx + 1 : '—'})`;
+
+          const dot = document.createElement('span');
+          dot.className = 'color-swatch-dot';
+          dot.style.backgroundColor = col.hex;
+          dot.style.color = col.hex;
+
+          const label = document.createElement('span');
+          label.className = 'color-item-label';
+          label.textContent = col.name;
+
+          const count = document.createElement('span');
+          count.className = 'color-item-count';
+          count.textContent = counts[col.id] || 0;
+
+          const actions = document.createElement('span');
+          actions.className = 'color-item-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.className = 'mini-icon-btn';
+          editBtn.title = 'Edit color';
+          editBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+          editBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openColorModal(col.id);
+          });
+          actions.appendChild(editBtn);
+
+          if (cal.colors.length > 1) {
+            const delBtn = document.createElement('button');
+            delBtn.className = 'mini-icon-btn danger';
+            delBtn.title = 'Delete color';
+            delBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+            delBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              deleteColor(col.id);
+            });
+            actions.appendChild(delBtn);
+          }
+
+          row.append(dot, label, count, actions);
+          row.addEventListener('click', () => {
+            activeTool = 'paint';
+            activeColorId = col.id;
+            renderColors();
+            updateToolButtons();
+          });
+          listEl.appendChild(row);
+
+          // Quick brush dot in header
+          const qBtn = document.createElement('button');
+          qBtn.className = 'quick-dot' + (isSelected ? ' active' : '');
+          qBtn.style.backgroundColor = col.hex;
+          qBtn.title = `Paint with ${col.name}`;
+          qBtn.setAttribute('aria-label', `Select color ${col.name}`);
+          qBtn.addEventListener('click', () => {
+            activeTool = 'paint';
+            activeColorId = col.id;
+            renderColors();
+            updateToolButtons();
+          });
+          quickBar.appendChild(qBtn);
+        });
+
+        updateToolButtons();
+      }
+
+      function updateToolButtons() {
+        document.getElementById('eraserToolBtn').classList.toggle('active', activeTool === 'eraser');
+        document.getElementById('noteToolBtn').classList.toggle('active', activeTool === 'note');
+      }
+
+      // Render Calendars List in Sidebar
+      function renderCalendarList() {
+        const listEl = document.getElementById('calendarList');
+        listEl.innerHTML = '';
+        document.getElementById('calendarsCountBadge').textContent = state.calendars.length;
+
+        state.calendars.forEach((cal) => {
+          const item = document.createElement('div');
+          item.className = 'calendar-nav-item' + (cal.id === state.activeCalendarId ? ' active' : '');
+
+          const primaryColor = cal.colors[0]?.hex || '#F41F5C';
+          const dot = document.createElement('span');
+          dot.style.cssText = `width:9px;height:9px;border-radius:9999px;background:${primaryColor};flex-shrink:0;`;
+
+          const name = document.createElement('span');
+          name.className = 'calendar-nav-name';
+          name.textContent = cal.name;
+
+          item.append(dot, name);
+
+          if (state.calendars.length > 1) {
+            const actions = document.createElement('span');
+            actions.className = 'calendar-nav-actions';
+            const delBtn = document.createElement('button');
+            delBtn.className = 'mini-icon-btn danger';
+            delBtn.title = 'Delete calendar';
+            delBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+            delBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (!confirm(`Delete calendar "${cal.name}"?`)) return;
+              state.calendars = state.calendars.filter(c => c.id !== cal.id);
+              if (state.activeCalendarId === cal.id) {
+                state.activeCalendarId = state.calendars[0].id;
+              }
+              activeColorId = getActiveCalendar().colors[0]?.id || null;
+              filterColorId = null;
+              saveState();
+              renderAll();
+              showToast('Calendar deleted');
+            });
+            actions.appendChild(delBtn);
+            item.appendChild(actions);
+          }
+
+          item.addEventListener('click', () => {
+            state.activeCalendarId = cal.id;
+            activeColorId = cal.colors[0]?.id || null;
+            activeTool = 'paint';
+            filterColorId = null;
+            lastClickedDate = null;
+            saveState();
+            renderAll();
+            closeMobileSidebar();
+          });
+
+          listEl.appendChild(item);
+        });
+      }
+
+      // Render Progress Bar + Details Drawer
+      function renderProgressAndDetails() {
+        const cal = getActiveCalendar();
+        const yearMarks = getYearMarks(cal, state.year);
+        const colorMap = new Map(cal.colors.map(c => [c.id, c]));
+
+        const countsByColor = {};
+        let totalMarked = 0;
+        let goalCounted = 0;
+
+        for (const m of Object.values(yearMarks)) {
+          if (!m || !m.colorId || !colorMap.has(m.colorId)) continue;
+          countsByColor[m.colorId] = (countsByColor[m.colorId] || 0) + 1;
+          totalMarked++;
+          if (colorMap.get(m.colorId).countInGoal !== false) {
+            goalCounted++;
+          }
+        }
+
+        const target = Number(cal.targetDays) || 0;
+        const track = document.getElementById('progressTrack');
+        const chevron = document.getElementById('targetChevron');
+        const trackWrap = document.getElementById('progressTrackWrap');
+        track.innerHTML = '';
+
+        // Determine visual bar scale so target chevron sits cleanly with headroom (just like the reference)
+        let maxScale;
+        if (target > 0) {
+          maxScale = Math.max(Math.round(target * 2.4), goalCounted, 30);
+          const chevronPct = Math.min(97, Math.max(4, (target / maxScale) * 100));
+          chevron.style.display = 'flex';
+          chevron.style.left = chevronPct + '%';
+        } else {
+          maxScale = Math.max(365, totalMarked);
+          chevron.style.display = 'none';
+        }
+
+        cal.colors.forEach((col) => {
+          const count = countsByColor[col.id] || 0;
+          if (!count) return;
+          if (target > 0 && col.countInGoal === false) return;
+          const seg = document.createElement('div');
+          seg.className = 'progress-segment';
+          seg.style.width = ((count / maxScale) * 100) + '%';
+          seg.style.backgroundColor = col.hex;
+          track.appendChild(seg);
+        });
+
+        const remainText = target > 0
+          ? (goalCounted <= target
+              ? `${target - goalCounted} left of ${target}`
+              : `${goalCounted - target} over ${target}`)
+          : 'No target set';
+
+        trackWrap.title = `${totalMarked} marked day${totalMarked === 1 ? '' : 's'} in ${state.year} · ${remainText} (click to show details)`;
+
+        // Details panel content
+        document.getElementById('detailYearStat').textContent = state.year;
+        document.getElementById('statTotalDays').textContent = totalMarked;
+
+        const statRemEl = document.getElementById('statRemaining');
+        if (target > 0) {
+          const diff = target - goalCounted;
+          if (diff >= 0) {
+            statRemEl.innerHTML = `${diff} <span class="stat-sub">remaining of ${target}</span>`;
+            statRemEl.style.color = 'var(--text-primary)';
+          } else {
+            statRemEl.innerHTML = `+${Math.abs(diff)} <span class="stat-sub">over ${target}</span>`;
+            statRemEl.style.color = 'var(--brand-pink)';
+          }
+        } else {
+          statRemEl.innerHTML = `Off <span class="stat-sub">(set target →)</span>`;
+          statRemEl.style.color = 'var(--text-muted)';
+        }
+
+        const blocks = computeBlocks(cal, state.year);
+        const longest = blocks.reduce((max, b) => Math.max(max, b.days), 0);
+        document.getElementById('statLongestBlock').textContent = longest;
+
+        const targetInput = document.getElementById('targetDaysInput');
+        if (document.activeElement !== targetInput) {
+          targetInput.value = target;
+        }
+
+        // Color Breakdown Chips (clickable filter!)
+        const breakdownEl = document.getElementById('detailsBreakdown');
+        breakdownEl.innerHTML = '';
+
+        cal.colors.forEach((col) => {
+          const count = countsByColor[col.id] || 0;
+          const chip = document.createElement('button');
+          chip.className = 'breakdown-chip' + (filterColorId === col.id ? ' filtered' : '');
+          chip.title = filterColorId === col.id ? 'Click to clear filter' : `Click to highlight only "${col.name}"`;
+          chip.innerHTML = `
+            <span class="breakdown-dot" style="background:${col.hex}"></span>
+            <span>${escapeHtml(col.name)}</span>
+            <span class="breakdown-num">${count}</span>
+          `;
+          chip.addEventListener('click', () => {
+            filterColorId = filterColorId === col.id ? null : col.id;
+            renderCalendarGrid();
+            renderProgressAndDetails();
+          });
+          breakdownEl.appendChild(chip);
+        });
+
+        // Marked Date Blocks
+        const rangesEl = document.getElementById('rangesList');
+        rangesEl.innerHTML = '';
+        if (blocks.length === 0) {
+          rangesEl.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">No dates marked in ' + state.year + ' yet. Click any date below to mark it.</span>';
+        } else {
+          blocks.forEach((b) => {
+            const col = colorMap.get(b.colorId);
+            if (!col) return;
+            const sd = parseDateKey(b.start);
+            const ed = parseDateKey(b.end);
+            const startTxt = `${MONTHS_SHORT[sd.getMonth()]} ${sd.getDate()}`;
+            const labelTxt = b.days === 1
+              ? startTxt
+              : (sd.getMonth() === ed.getMonth()
+                  ? `${startTxt}–${ed.getDate()}`
+                  : `${startTxt} – ${MONTHS_SHORT[ed.getMonth()]} ${ed.getDate()}`);
+
+            const pill = document.createElement('span');
+            pill.className = 'range-pill';
+            pill.innerHTML = `
+              <span class="range-pill-dot" style="background:${col.hex}"></span>
+              <span>${labelTxt}</span>
+              ${b.days > 1 ? `<span class="range-pill-days">${b.days}d</span>` : ''}
+            `;
+            rangesEl.appendChild(pill);
+          });
+        }
+
+        // Monthly sparkbars
+        const sparkEl = document.getElementById('monthSparkGrid');
+        sparkEl.innerHTML = '';
+        const monthly = Array.from({ length: 12 }, () => ({ total: 0, byColor: {} }));
+        for (const [k, m] of Object.entries(yearMarks)) {
+          if (!m || !m.colorId || !colorMap.has(m.colorId)) continue;
+          const mIdx = Number(k.slice(5, 7)) - 1;
+          monthly[mIdx].total++;
+          monthly[mIdx].byColor[m.colorId] = (monthly[mIdx].byColor[m.colorId] || 0) + 1;
+        }
+        const maxMonthTotal = Math.max(1, ...monthly.map(x => x.total));
+
+        monthly.forEach((mData, idx) => {
+          const colDiv = document.createElement('div');
+          colDiv.className = 'spark-col';
+          colDiv.title = `${MONTHS[idx]}: ${mData.total} day${mData.total === 1 ? '' : 's'}`;
+
+          const barWrap = document.createElement('div');
+          barWrap.className = 'spark-bar-wrap';
+
+          cal.colors.forEach((c) => {
+            const cnt = mData.byColor[c.id] || 0;
+            if (!cnt) return;
+            const seg = document.createElement('div');
+            seg.className = 'spark-seg';
+            seg.style.height = ((cnt / maxMonthTotal) * 100) + '%';
+            seg.style.backgroundColor = c.hex;
+            barWrap.appendChild(seg);
+          });
+
+          const mLbl = document.createElement('span');
+          mLbl.className = 'spark-month';
+          mLbl.textContent = MONTHS_SHORT[idx][0];
+          colDiv.append(barWrap, mLbl);
+          sparkEl.appendChild(colDiv);
+        });
+      }
+
+      // Render 12-Month Calendar Grid
+      function renderCalendarGrid() {
+        const cal = getActiveCalendar();
+        const colorMap = new Map(cal.colors.map(c => [c.id, c]));
+        const todayKey = getTodayKey();
+        const year = state.year;
+
+        document.getElementById('yearLabel').textContent = year;
+        document.getElementById('clearYearSpan').textContent = year;
+        document.getElementById('weekStartLabel').textContent = state.weekStart === 'monday' ? 'Monday' : 'Sunday';
+
+        // Filter indicator
+        const filterContainer = document.getElementById('filterBadgeContainer');
+        filterContainer.innerHTML = '';
+        if (filterColorId && colorMap.has(filterColorId)) {
+          const fc = colorMap.get(filterColorId);
+          const badge = document.createElement('button');
+          badge.className = 'filter-active-badge';
+          badge.innerHTML = `<span class="breakdown-dot" style="background:${fc.hex}"></span> Filtering: ${escapeHtml(fc.name)} <span class="filter-clear-x">×</span>`;
+          badge.addEventListener('click', () => {
+            filterColorId = null;
+            renderCalendarGrid();
+            renderProgressAndDetails();
+          });
+          filterContainer.appendChild(badge);
+        }
+
+        const grid = document.getElementById('monthsGrid');
+        grid.innerHTML = '';
+
+        const weekdayLabels = state.weekStart === 'monday'
+          ? ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+          : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+        for (let m = 0; m < 12; m++) {
+          const block = document.createElement('div');
+          block.className = 'month-block';
+
+          const daysInMonth = new Date(year, m + 1, 0).getDate();
+          let monthMarkedCount = 0;
+          for (let d = 1; d <= daysInMonth; d++) {
+            const k = formatDateKey(year, m, d);
+            if (cal.marks[k] && colorMap.has(cal.marks[k].colorId)) monthMarkedCount++;
+          }
+
+          const head = document.createElement('div');
+          head.className = 'month-header';
+          head.innerHTML = `
+            <span class="month-name">${MONTHS[m]}</span>
+            ${monthMarkedCount > 0 ? `<span class="month-count">${monthMarkedCount}</span>` : ''}
+          `;
+
+          const wkRow = document.createElement('div');
+          wkRow.className = 'weekdays-row';
+          weekdayLabels.forEach((lbl) => {
+            const cell = document.createElement('span');
+            cell.className = 'weekday-cell';
+            cell.textContent = lbl;
+            wkRow.appendChild(cell);
+          });
+
+          const daysGrid = document.createElement('div');
+          daysGrid.className = 'days-grid';
+
+          const firstDayOfWeek = new Date(year, m, 1).getDay(); // 0=Sun..6=Sat
+          const offset = state.weekStart === 'monday'
+            ? (firstDayOfWeek === 0 ? 6 : firstDayOfWeek - 1)
+            : firstDayOfWeek;
+
+          for (let i = 0; i < offset; i++) {
+            const spacer = document.createElement('span');
+            spacer.setAttribute('aria-hidden', 'true');
+            daysGrid.appendChild(spacer);
+          }
+
+          for (let d = 1; d <= daysInMonth; d++) {
+            const key = formatDateKey(year, m, d);
+            const dow = new Date(year, m, d).getDay();
+            const isWeekend = dow === 0 || dow === 6;
+            const mark = cal.marks[key];
+            const col = mark ? colorMap.get(mark.colorId) : null;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'day-cell';
+            btn.dataset.date = key;
+            btn.textContent = d;
+
+            if (isWeekend) btn.classList.add('weekend');
+            if (key === todayKey) btn.classList.add('today');
+
+            if (col) {
+              btn.classList.add('marked');
+              btn.style.backgroundColor = col.hex;
+              btn.style.color = getContrastText(col.hex);
+              if (filterColorId && filterColorId !== col.id) {
+                btn.classList.add('dimmed');
+              }
+            } else if (filterColorId) {
+              btn.classList.add('dimmed');
+            }
+
+            if (mark && mark.note) {
+              const nd = document.createElement('span');
+              nd.className = 'day-note-dot';
+              nd.style.backgroundColor = col ? getContrastText(col.hex) : 'var(--brand-teal)';
+              nd.style.opacity = '0.85';
+              btn.appendChild(nd);
+            }
+
+            btn.setAttribute('aria-label', `${formatPrettyDate(key)}${col ? ', ' + col.name : ''}${mark?.note ? ', Note: ' + mark.note : ''}`);
+
+            // Pointer / Mouse interactions
+            btn.addEventListener('pointerdown', (e) => {
+              if (e.button !== 0) return;
+              closePopover();
+
+              if (activeTool === 'note' || e.altKey) {
+                e.preventDefault();
+                openDayPopover(key, btn);
+                return;
+              }
+
+              if (e.shiftKey && lastClickedDate && lastClickedDate.startsWith(String(year) + '-')) {
+                e.preventDefault();
+                paintRange(lastClickedDate, key);
+                lastClickedDate = key;
+                return;
+              }
+
+              // Determine toggle action
+              const existing = cal.marks[key];
+              let action;
+              if (activeTool === 'eraser') {
+                action = 'erase';
+              } else if (existing && existing.colorId === activeColorId) {
+                action = 'erase';
+              } else {
+                action = 'paint';
+              }
+
+              pushUndo();
+              applyMark(key, action);
+              lastClickedDate = key;
+
+              // Enable drag-painting for mouse pointer
+              if (e.pointerType === 'mouse') {
+                isDragging = true;
+                dragAction = action;
+                dragTouched = new Set([key]);
+              }
+
+              saveState();
+              updateDayElement(btn, key);
+              renderProgressAndDetails();
+              renderColors();
+              updateMonthHeaderCount(block, year, m);
+            });
+
+            btn.addEventListener('pointerenter', (e) => {
+              if (isDragging && !dragTouched.has(key)) {
+                dragTouched.add(key);
+                if (applyMark(key, dragAction)) {
+                  lastClickedDate = key;
+                  saveState();
+                  updateDayElement(btn, key);
+                  renderProgressAndDetails();
+                  renderColors();
+                  updateMonthHeaderCount(block, year, m);
+                }
+                return;
+              }
+              showDayTooltip(e, key);
+            });
+
+            btn.addEventListener('pointermove', (e) => {
+              if (!isDragging) positionTooltip(e);
+            });
+
+            btn.addEventListener('pointerleave', hideTooltip);
+
+            btn.addEventListener('contextmenu', (e) => {
+              e.preventDefault();
+              hideTooltip();
+              openDayPopover(key, btn);
+            });
+
+            daysGrid.appendChild(btn);
+          }
+
+          block.append(head, wkRow, daysGrid);
+          grid.appendChild(block);
+        }
+      }
+
+      // Fast targeted DOM update during drag-painting (zero jitter)
+      function updateDayElement(btn, key) {
+        const cal = getActiveCalendar();
+        const colorMap = new Map(cal.colors.map(c => [c.id, c]));
+        const mark = cal.marks[key];
+        const col = mark ? colorMap.get(mark.colorId) : null;
+
+        btn.classList.remove('marked', 'dimmed');
+        btn.style.backgroundColor = '';
+        btn.style.color = '';
+        const oldDot = btn.querySelector('.day-note-dot');
+        if (oldDot) oldDot.remove();
+
+        if (col) {
+          btn.classList.add('marked');
+          btn.style.backgroundColor = col.hex;
+          btn.style.color = getContrastText(col.hex);
+          if (filterColorId && filterColorId !== col.id) {
+            btn.classList.add('dimmed');
+          }
+        } else if (filterColorId) {
+          btn.classList.add('dimmed');
+        }
+
+        if (mark && mark.note) {
+          const nd = document.createElement('span');
+          nd.className = 'day-note-dot';
+          nd.style.backgroundColor = col ? getContrastText(col.hex) : 'var(--brand-teal)';
+          nd.style.opacity = '0.85';
+          btn.appendChild(nd);
+        }
+      }
+
+      function updateMonthHeaderCount(block, year, monthIndex) {
+        const cal = getActiveCalendar();
+        const colorMap = new Map(cal.colors.map(c => [c.id, c]));
+        const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+        let cnt = 0;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const k = formatDateKey(year, monthIndex, d);
+          if (cal.marks[k] && colorMap.has(cal.marks[k].colorId)) cnt++;
+        }
+        const head = block.querySelector('.month-header');
+        let badge = head.querySelector('.month-count');
+        if (cnt > 0) {
+          if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'month-count';
+            head.appendChild(badge);
+          }
+          badge.textContent = cnt;
+        } else if (badge) {
+          badge.remove();
+        }
+      }
+
+      function renderTitle() {
+        const cal = getActiveCalendar();
+        document.getElementById('calendarTitle').textContent = cal.name;
+        document.getElementById('workspaceAvatar').textContent = (cal.name[0] || 'C').toUpperCase();
+        document.title = `${cal.name} (${state.year}) — ChromaYear`;
+      }
+
+      function renderAll() {
+        applyTheme();
+        renderTitle();
+        renderCalendarList();
+        renderColors();
+        renderProgressAndDetails();
+        renderCalendarGrid();
+        updateUndoButtons();
+      }
+
+      // Hover Tooltip
+      const tooltipEl = document.getElementById('dayTooltip');
+      function showDayTooltip(e, key) {
+        const cal = getActiveCalendar();
+        const mark = cal.marks[key];
+        if (!mark) { hideTooltip(); return; }
+        const col = cal.colors.find(c => c.id === mark.colorId);
+        if (!col && !mark.note) { hideTooltip(); return; }
+
+        let html = `<div class="tooltip-date">${formatPrettyDate(key)}</div>`;
+        if (col) {
+          html += `<div class="tooltip-cat"><span class="breakdown-dot" style="background:${col.hex}"></span>${escapeHtml(col.name)}</div>`;
+        }
+        if (mark.note) {
+          html += `<div class="tooltip-note">${escapeHtml(mark.note)}</div>`;
+        }
+        tooltipEl.innerHTML = html;
+        tooltipEl.classList.add('visible');
+        positionTooltip(e);
+      }
+
+      function positionTooltip(e) {
+        if (!tooltipEl.classList.contains('visible')) return;
+        const pad = 14;
+        let x = e.clientX + pad;
+        let y = e.clientY + pad;
+        const rect = tooltipEl.getBoundingClientRect();
+        if (x + rect.width > window.innerWidth - 10) x = e.clientX - rect.width - pad;
+        if (y + rect.height > window.innerHeight - 10) y = e.clientY - rect.height - pad;
+        tooltipEl.style.left = Math.max(8, x) + 'px';
+        tooltipEl.style.top = Math.max(8, y) + 'px';
+      }
+
+      function hideTooltip() {
+        tooltipEl.classList.remove('visible');
+      }
+
+      // Day Inspector Popover (Right-click or Notes tool)
+      const popoverEl = document.getElementById('dayPopover');
+      function openDayPopover(key, anchorEl) {
+        const cal = getActiveCalendar();
+        popoverDateKey = key;
+        const existing = cal.marks[key];
+        popoverSelectedColor = existing ? existing.colorId : activeColorId;
+
+        document.getElementById('popoverDateTitle').textContent = formatPrettyDate(key);
+        document.getElementById('popoverNoteInput').value = existing?.note || '';
+
+        const colorsWrap = document.getElementById('popoverColors');
+        colorsWrap.innerHTML = '';
+
+        cal.colors.forEach((col) => {
+          const sw = document.createElement('button');
+          sw.type = 'button';
+          sw.className = 'popover-swatch' + (popoverSelectedColor === col.id ? ' selected' : '');
+          sw.style.backgroundColor = col.hex;
+          sw.title = col.name;
+          sw.addEventListener('click', () => {
+            popoverSelectedColor = col.id;
+            colorsWrap.querySelectorAll('.popover-swatch').forEach(b => b.classList.remove('selected'));
+            sw.classList.add('selected');
+          });
+          colorsWrap.appendChild(sw);
+        });
+
+        // Clear color swatch
+        const clearSw = document.createElement('button');
+        clearSw.type = 'button';
+        clearSw.className = 'popover-swatch popover-swatch-clear' + (!popoverSelectedColor ? ' selected' : '');
+        clearSw.title = 'No color (remove mark)';
+        clearSw.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+        clearSw.addEventListener('click', () => {
+          popoverSelectedColor = null;
+          colorsWrap.querySelectorAll('.popover-swatch').forEach(b => b.classList.remove('selected'));
+          clearSw.classList.add('selected');
+        });
+        colorsWrap.appendChild(clearSw);
+
+        popoverEl.classList.add('open');
+
+        // Position neatly near anchor button
+        const rect = anchorEl.getBoundingClientRect();
+        const pw = 272;
+        const ph = popoverEl.offsetHeight || 200;
+        let left = rect.left + rect.width / 2 - pw / 2;
+        let top = rect.bottom + 8;
+        if (left < 12) left = 12;
+        if (left + pw > window.innerWidth - 12) left = window.innerWidth - pw - 12;
+        if (top + ph > window.innerHeight - 12) top = rect.top - ph - 8;
+        if (top < 12) top = 12;
+        popoverEl.style.left = left + 'px';
+        popoverEl.style.top = top + 'px';
+
+        document.getElementById('popoverNoteInput').focus();
+      }
+
+      function closePopover() {
+        popoverEl.classList.remove('open');
+        popoverDateKey = null;
+      }
+
+      document.getElementById('popoverCloseBtn').addEventListener('click', closePopover);
+      document.getElementById('popoverCancelBtn').addEventListener('click', closePopover);
+      document.getElementById('popoverSaveBtn').addEventListener('click', () => {
+        if (!popoverDateKey) return;
+        const cal = getActiveCalendar();
+        const note = document.getElementById('popoverNoteInput').value.trim();
+        pushUndo();
+        if (!popoverSelectedColor) {
+          delete cal.marks[popoverDateKey];
+        } else {
+          cal.marks[popoverDateKey] = { colorId: popoverSelectedColor, note };
+        }
+        saveState();
+        closePopover();
+        renderAll();
+        showToast('Day updated');
+      });
+
+      // Color Editor Modal
+      const colorModal = document.getElementById('colorModal');
+      const presetWrap = document.getElementById('presetSwatches');
+      let modalSelectedHex = '#F41F5C';
+
+      function renderPresetSwatches() {
+        presetWrap.innerHTML = '';
+        PRESET_COLORS.forEach((hex) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-swatch-btn' + (modalSelectedHex.toUpperCase() === hex.toUpperCase() ? ' selected' : '');
+          btn.style.backgroundColor = hex;
+          btn.title = hex;
+          btn.addEventListener('click', () => {
+            modalSelectedHex = hex;
+            document.getElementById('colorHexPicker').value = hex;
+            document.getElementById('colorHexText').value = hex;
+            renderPresetSwatches();
+          });
+          presetWrap.appendChild(btn);
+        });
+      }
+
+      function openColorModal(colorId) {
+        const cal = getActiveCalendar();
+        editingColorId = colorId || null;
+        if (editingColorId) {
+          const existing = cal.colors.find(c => c.id === editingColorId);
+          document.getElementById('colorModalTitle').textContent = 'Edit Color';
+          document.getElementById('colorLabelInput').value = existing.name;
+          modalSelectedHex = existing.hex;
+          document.getElementById('colorCountGoalCheck').checked = existing.countInGoal !== false;
+        } else {
+          document.getElementById('colorModalTitle').textContent = 'Add New Color';
+          document.getElementById('colorLabelInput').value = '';
+          const used = new Set(cal.colors.map(c => c.hex.toUpperCase()));
+          modalSelectedHex = PRESET_COLORS.find(h => !used.has(h.toUpperCase())) || '#10B981';
+          document.getElementById('colorCountGoalCheck').checked = true;
+        }
+        document.getElementById('colorHexPicker').value = modalSelectedHex;
+        document.getElementById('colorHexText').value = modalSelectedHex;
+        renderPresetSwatches();
+        colorModal.classList.add('open');
+        setTimeout(() => document.getElementById('colorLabelInput').focus(), 40);
+      }
+
+      function closeColorModal() { colorModal.classList.remove('open'); }
+
+      document.getElementById('colorHexPicker').addEventListener('input', (e) => {
+        modalSelectedHex = e.target.value.toUpperCase();
+        document.getElementById('colorHexText').value = modalSelectedHex;
+        renderPresetSwatches();
+      });
+
+      document.getElementById('colorHexText').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+          modalSelectedHex = val.toUpperCase();
+          document.getElementById('colorHexPicker').value = modalSelectedHex;
+          renderPresetSwatches();
+        }
+      });
+
+      document.getElementById('addColorBtn').addEventListener('click', () => openColorModal(null));
+      document.getElementById('colorModalCancel').addEventListener('click', closeColorModal);
+      document.getElementById('colorModalSave').addEventListener('click', () => {
+        const cal = getActiveCalendar();
+        const name = document.getElementById('colorLabelInput').value.trim() || 'Untitled Color';
+        const countInGoal = document.getElementById('colorCountGoalCheck').checked;
+        if (editingColorId) {
+          const col = cal.colors.find(c => c.id === editingColorId);
+          if (col) {
+            col.name = name;
+            col.hex = modalSelectedHex;
+            col.countInGoal = countInGoal;
+          }
+          showToast('Color updated');
+        } else {
+          const newCol = { id: uid('col'), name, hex: modalSelectedHex, countInGoal };
+          cal.colors.push(newCol);
+          activeColorId = newCol.id;
+          activeTool = 'paint';
+          showToast(`Added "${name}"`);
+        }
+        saveState();
+        closeColorModal();
+        renderAll();
+      });
+
+      function deleteColor(colorId) {
+        const cal = getActiveCalendar();
+        const col = cal.colors.find(c => c.id === colorId);
+        if (!col || cal.colors.length <= 1) return;
+        const usedCount = Object.values(cal.marks).filter(m => m.colorId === colorId).length;
+        if (usedCount > 0 && !confirm(`Delete "${col.name}"? This will also clear ${usedCount} marked day${usedCount === 1 ? '' : 's'} using this color.`)) {
+          return;
+        }
+        pushUndo();
+        cal.colors = cal.colors.filter(c => c.id !== colorId);
+        for (const [k, v] of Object.entries(cal.marks)) {
+          if (v.colorId === colorId) delete cal.marks[k];
+        }
+        if (activeColorId === colorId) activeColorId = cal.colors[0].id;
+        if (filterColorId === colorId) filterColorId = null;
+        saveState();
+        renderAll();
+        showToast(`Deleted "${col.name}"`);
+      }
+
+      // New Calendar Modal
+      const calModal = document.getElementById('calendarModal');
+      document.getElementById('addCalendarBtn').addEventListener('click', () => {
+        document.getElementById('newCalNameInput').value = '';
+        document.getElementById('newCalTargetInput').value = '25';
+        calModal.classList.add('open');
+        setTimeout(() => document.getElementById('newCalNameInput').focus(), 40);
+      });
+      document.getElementById('calendarModalCancel').addEventListener('click', () => calModal.classList.remove('open'));
+      document.getElementById('calendarModalSave').addEventListener('click', () => {
+        const name = document.getElementById('newCalNameInput').value.trim() || 'My Calendar';
+        const targetDays = Math.max(0, Math.min(366, parseInt(document.getElementById('newCalTargetInput').value, 10) || 0));
+        const currentCal = getActiveCalendar();
+        const clonedColors = currentCal.colors.map(c => ({ ...c, id: uid('col') }));
+        const newCal = {
+          id: uid('cal'),
+          name,
+          targetDays,
+          colors: clonedColors,
+          marks: {}
+        };
+        state.calendars.push(newCal);
+        state.activeCalendarId = newCal.id;
+        activeColorId = newCal.colors[0].id;
+        activeTool = 'paint';
+        filterColorId = null;
+        saveState();
+        calModal.classList.remove('open');
+        renderAll();
+        closeMobileSidebar();
+        showToast(`Created "${name}"`);
+      });
+
+      // Inline Calendar Title Rename
+      document.getElementById('calendarTitle').addEventListener('click', () => {
+        const cal = getActiveCalendar();
+        const container = document.getElementById('titleContainer');
+        const h1 = document.getElementById('calendarTitle');
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'calendar-title-input';
+        input.value = cal.name;
+        input.maxLength = 40;
+        h1.style.display = 'none';
+        container.appendChild(input);
+        input.focus();
+        input.select();
+
+        function finish(commit) {
+          if (commit) {
+            const next = input.value.trim();
+            if (next && next !== cal.name) {
+              cal.name = next;
+              saveState();
+              renderCalendarList();
+              renderTitle();
+            }
+          }
+          input.remove();
+          h1.style.display = '';
+        }
+
+        input.addEventListener('blur', () => finish(true));
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') finish(true);
+          if (e.key === 'Escape') finish(false);
+        });
+      });
+
+      // Tools
+      document.getElementById('eraserToolBtn').addEventListener('click', () => {
+        activeTool = activeTool === 'eraser' ? 'paint' : 'eraser';
+        renderColors();
+      });
+
+      document.getElementById('noteToolBtn').addEventListener('click', () => {
+        activeTool = activeTool === 'note' ? 'paint' : 'note';
+        renderColors();
+        if (activeTool === 'note') showToast('Notes mode: click any day to add or edit a note');
+      });
+
+      // Details Drawer Toggle
+      function toggleDetails() {
+        detailsOpen = !detailsOpen;
+        document.getElementById('detailsPanel').classList.toggle('open', detailsOpen);
+        const btn = document.getElementById('detailsToggleBtn');
+        btn.classList.toggle('open', detailsOpen);
+        btn.setAttribute('aria-expanded', String(detailsOpen));
+        btn.querySelector('span').textContent = detailsOpen ? 'Hide details' : 'Show details';
+      }
+      document.getElementById('detailsToggleBtn').addEventListener('click', toggleDetails);
+      document.getElementById('progressTrackWrap').addEventListener('click', toggleDetails);
+
+      document.getElementById('targetDaysInput').addEventListener('input', (e) => {
+        const val = Math.max(0, Math.min(366, parseInt(e.target.value, 10) || 0));
+        getActiveCalendar().targetDays = val;
+        saveState();
+        renderProgressAndDetails();
+      });
+
+      // Year Navigation
+      document.getElementById('prevYearBtn').addEventListener('click', () => {
+        state.year--;
+        saveState();
+        renderAll();
+      });
+      document.getElementById('nextYearBtn').addEventListener('click', () => {
+        state.year++;
+        saveState();
+        renderAll();
+      });
+      document.getElementById('todayYearBtn').addEventListener('click', () => {
+        state.year = new Date().getFullYear();
+        saveState();
+        renderAll();
+      });
+
+      // Undo / Redo Buttons
+      document.getElementById('undoBtn').addEventListener('click', performUndo);
+      document.getElementById('redoBtn').addEventListener('click', performRedo);
+
+      // Theme Toggle
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      // Print
+      document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+      // Overflow Menu
+      const moreBtn = document.getElementById('moreMenuBtn');
+      const moreMenu = document.getElementById('moreMenu');
+      moreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = moreMenu.classList.toggle('open');
+        moreBtn.setAttribute('aria-expanded', String(open));
+      });
+
+      document.getElementById('toggleWeekStartBtn').addEventListener('click', () => {
+        state.weekStart = state.weekStart === 'monday' ? 'sunday' : 'monday';
+        saveState();
+        moreMenu.classList.remove('open');
+        renderCalendarGrid();
+        showToast(`Weeks now start on ${state.weekStart === 'monday' ? 'Monday' : 'Sunday'}`);
+      });
+
+      // JSON Export / Import
+      function exportJson() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        downloadBlob(blob, `chromayear-backup-${state.year}.json`);
+        showToast('JSON backup downloaded');
+      }
+
+      document.getElementById('exportJsonMenuBtn').addEventListener('click', () => {
+        moreMenu.classList.remove('open');
+        exportJson();
+      });
+      document.getElementById('backupModalBtn').addEventListener('click', exportJson);
+
+      document.getElementById('importJsonMenuBtn').addEventListener('click', () => {
+        moreMenu.classList.remove('open');
+        document.getElementById('importFileInput').click();
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || !Array.isArray(parsed.calendars) || parsed.calendars.length === 0) {
+              throw new Error('Invalid backup format');
+            }
+            state = parsed;
+            activeColorId = getActiveCalendar().colors[0]?.id || null;
+            filterColorId = null;
+            undoStack = [];
+            redoStack = [];
+            saveState();
+            renderAll();
+            showToast('Backup restored');
+          } catch (_) {
+            alert('Could not read that JSON backup file.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // CSV Export (current calendar & year)
+      document.getElementById('exportCsvMenuBtn').addEventListener('click', () => {
+        moreMenu.classList.remove('open');
+        const cal = getActiveCalendar();
+        const colorMap = new Map(cal.colors.map(c => [c.id, c]));
+        const yearMarks = getYearMarks(cal, state.year);
+        const rows = [['Date', 'Category', 'Color', 'Note']];
+        Object.keys(yearMarks).sort().forEach((k) => {
+          const m = yearMarks[k];
+          const c = colorMap.get(m.colorId);
+          if (!c) return;
+          rows.push([k, c.name, c.hex, m.note || '']);
+        });
+        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `${slugify(cal.name)}-${state.year}.csv`);
+        showToast('CSV exported');
+      });
+
+      // Clear Current Year
+      document.getElementById('clearYearBtn').addEventListener('click', () => {
+        moreMenu.classList.remove('open');
+        const cal = getActiveCalendar();
+        const prefix = String(state.year) + '-';
+        const keys = Object.keys(cal.marks).filter(k => k.startsWith(prefix));
+        if (keys.length === 0) {
+          showToast(`No marks in ${state.year} to clear`);
+          return;
+        }
+        if (!confirm(`Clear all ${keys.length} marked days in ${state.year}?`)) return;
+        pushUndo();
+        keys.forEach(k => delete cal.marks[k]);
+        saveState();
+        renderAll();
+        showToast(`Cleared ${keys.length} days in ${state.year}`);
+      });
+
+      // High-Res PNG Export via Canvas
+      document.getElementById('exportPngBtn').addEventListener('click', exportCalendarPng);
+      function exportCalendarPng() {
+        const cal = getActiveCalendar();
+        const colorMap = new Map(cal.colors.map(c => [c.id, c]));
+        const year = state.year;
+        const scale = 2;
+        const W = 1280;
+        const H = 940;
+        const canvas = document.createElement('canvas');
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        const isDark = state.theme === 'dark';
+        ctx.fillStyle = isDark ? '#181c26' : '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        // Header
+        ctx.fillStyle = isDark ? '#f1f5f9' : '#14181f';
+        ctx.font = '700 28px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+        ctx.fillText(`${cal.name} — ${year}`, 48, 60);
+
+        // Legend pills
+        const yearMarks = getYearMarks(cal, year);
+        const counts = {};
+        for (const m of Object.values(yearMarks)) {
+          if (m?.colorId) counts[m.colorId] = (counts[m.colorId] || 0) + 1;
+        }
+        let lx = 48;
+        ctx.font = '600 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+        cal.colors.forEach((col) => {
+          const cnt = counts[col.id] || 0;
+          if (!cnt) return;
+          ctx.fillStyle = col.hex;
+          ctx.beginPath();
+          ctx.arc(lx + 6, 88, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = isDark ? '#cbd5e1' : '#4b5563';
+          const label = `${col.name} (${cnt})`;
+          ctx.fillText(label, lx + 18, 93);
+          lx += ctx.measureText(label).width + 38;
+        });
+
+        // Divider
+        ctx.strokeStyle = isDark ? '#323a4f' : '#e5e7eb';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(48, 114);
+        ctx.lineTo(W - 48, 114);
+        ctx.stroke();
+
+        // 4x3 Month Grid
+        const colW = (W - 96 - 108) / 4;
+        const rowH = 258;
+        const wkLabels = state.weekStart === 'monday'
+          ? ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+          : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+        for (let m = 0; m < 12; m++) {
+          const colIdx = m % 4;
+          const rowIdx = Math.floor(m / 4);
+          const ox = 48 + colIdx * (colW + 36);
+          const oy = 148 + rowIdx * rowH;
+
+          ctx.fillStyle = isDark ? '#f1f5f9' : '#14181f';
+          ctx.font = '700 16px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(MONTHS[m], ox + 4, oy);
+
+          const cellW = colW / 7;
+          ctx.fillStyle = isDark ? '#667287' : '#98a1ae';
+          ctx.font = '600 12px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+          ctx.textAlign = 'center';
+          wkLabels.forEach((w, i) => {
+            ctx.fillText(w, ox + cellW * i + cellW / 2, oy + 26);
+          });
+
+          const firstDow = new Date(year, m, 1).getDay();
+          const offset = state.weekStart === 'monday'
+            ? (firstDow === 0 ? 6 : firstDow - 1)
+            : firstDow;
+          const daysInMonth = new Date(year, m + 1, 0).getDate();
+
+          for (let d = 1; d <= daysInMonth; d++) {
+            const slot = offset + d - 1;
+            const cx = ox + (slot % 7) * cellW + cellW / 2;
+            const cy = oy + 54 + Math.floor(slot / 7) * 33;
+            const key = formatDateKey(year, m, d);
+            const mark = cal.marks[key];
+            const col = mark ? colorMap.get(mark.colorId) : null;
+
+            if (col) {
+              ctx.fillStyle = col.hex;
+              ctx.beginPath();
+              ctx.arc(cx, cy - 4, 14, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = getContrastText(col.hex);
+              ctx.font = '600 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+            } else {
+              ctx.fillStyle = isDark ? '#e2e8f0' : '#1f2937';
+              ctx.font = '500 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif';
+            }
+            ctx.fillText(String(d), cx, cy + 1);
+          }
+        }
+
+        canvas.toBlob((blob) => {
+          if (blob) {
+            downloadBlob(blob, `${slugify(cal.name)}-${year}.png`);
+            showToast('PNG image downloaded');
+          }
+        });
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function slugify(str) {
+        return (str || 'calendar').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'calendar';
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+      }
+
+      // Mobile Sidebar Drawer
+      function openMobileSidebar() {
+        document.getElementById('sidebar').classList.add('open');
+        document.getElementById('sidebarBackdrop').classList.add('open');
+      }
+      function closeMobileSidebar() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarBackdrop').classList.remove('open');
+      }
+      document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+      document.getElementById('mobileCloseBtn').addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+      // Global Pointer & Keyboard Handlers
+      window.addEventListener('pointerup', () => { isDragging = false; dragAction = null; dragTouched.clear(); });
+      window.addEventListener('pointercancel', () => { isDragging = false; dragAction = null; dragTouched.clear(); });
+
+      document.addEventListener('click', (e) => {
+        if (!moreMenu.contains(e.target) && !moreBtn.contains(e.target)) {
+          moreMenu.classList.remove('open');
+          moreBtn.setAttribute('aria-expanded', 'false');
+        }
+        if (popoverEl.classList.contains('open') && !popoverEl.contains(e.target) && !e.target.closest('.day-cell')) {
+          closePopover();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') {
+          if (e.key === 'Escape') {
+            closeColorModal();
+            calModal.classList.remove('open');
+            closePopover();
+          }
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) performRedo(); else performUndo();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          performRedo();
+          return;
+        }
+        if (e.key === 'Escape') {
+          closeColorModal();
+          calModal.classList.remove('open');
+          closePopover();
+          if (filterColorId) {
+            filterColorId = null;
+            renderCalendarGrid();
+            renderProgressAndDetails();
+          }
+          return;
+        }
+        if (e.key.toLowerCase() === 'e') {
+          activeTool = activeTool === 'eraser' ? 'paint' : 'eraser';
+          renderColors();
+          return;
+        }
+        if (e.key.toLowerCase() === 'n') {
+          activeTool = activeTool === 'note' ? 'paint' : 'note';
+          renderColors();
+          return;
+        }
+        const digit = parseInt(e.key, 10);
+        if (digit >= 1 && digit <= 9) {
+          const cal = getActiveCalendar();
+          if (cal.colors[digit - 1]) {
+            activeTool = 'paint';
+            activeColorId = cal.colors[digit - 1].id;
+            renderColors();
+          }
+        }
+      });
+
+      // Modal backdrop clicks
+      colorModal.addEventListener('click', (e) => { if (e.target === colorModal) closeColorModal(); });
+      calModal.addEventListener('click', (e) => { if (e.target === calModal) calModal.classList.remove('open'); });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
